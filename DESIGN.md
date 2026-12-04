@@ -18,6 +18,7 @@ colors:
   signal-rotary: "#c77dff"
   signal-hud: "#e8f4ff"
   signal-checker: "#ffd23f"
+  signal-lipo: "#6f8cff"
 typography:
   display:
     fontFamily: "Orbitron, sans-serif"
@@ -96,7 +97,7 @@ No themed devices survive from the old world. The only inscription of brand char
 A grayscale GitHub-dark ground carrying seven saturated project signals.
 
 ### Primary
-- **Project Signals** (#07e86a / #05c7f2 / #ffa02e / #f95867 / #c77dff / #e8f4ff / #ffd23f): one color per firmware project (vario / lap / boat / cnc / rotary / hud / ELRS checker — yellow added 2026-11-05, user's pick), each routed into its card via the `--pc` custom property. It colors the card's icon stroke, the card title, the solid install button, and the project's `.use` chip in the parts table. These are the page's entire color identity.
+- **Project Signals** (#07e86a / #05c7f2 / #ffa02e / #f95867 / #c77dff / #e8f4ff / #ffd23f / #6f8cff): one color per firmware project (vario / lap / boat / cnc / rotary / hud / ELRS checker — yellow added 2026-11-05, user's pick / LiPo Doctor — blue added 2026-12-05, 6.2:1 against the #0d1117 button text), each routed into its card via the `--pc` custom property. It colors the card's icon stroke, the card title, the solid install button, and the project's `.use` chip in the parts table. These are the page's entire color identity.
 - **Link Cyan** (#05c7f2): all hyperlinks, selection background, and `:focus-visible` outlines. Shares a hex with the lap signal but is a separate token (`--link`).
 
 ### Neutral
@@ -137,7 +138,7 @@ A grayscale GitHub-dark ground carrying seven saturated project signals.
 
 A single centered column, max-width 1180px with 22px gutters. Navbar (hairline bottom rule) → hero with three numbered-circle steps in a wrapping flex row (24px circles, flex-basis 300px) → the seven-card grid (one row on desktop) → three framed sections at 64px vertical rhythm → centered single-sentence footer.
 
-The card grid uses `grid-template-rows: subgrid` with each card spanning 6 rows (name / desc / install / meta / note / links), so rows align across cards; a flex-column fallback covers non-subgrid browsers. Columns step 7 → 4 (≤1150px) → 2 (≤880px) → 1 (≤640px) with a 16px gap. At 7 columns a card is ~155px wide, too narrow for a long one-word name beside its icon (VARIOMETER overflowed), so above 1150px `.pname` stacks the 26px icon over the name on every card; below that the icon sits inline. Nav anchor links hide at ≤640px (logo + GitHub button remain). Wide tables live in `.tablewrap` with horizontal scroll; the page itself has no horizontal overflow down to 390px.
+The card grid uses `grid-template-rows: subgrid` with each card spanning 6 rows (name / desc / install / meta / note / links), so rows align across cards; a flex-column fallback covers non-subgrid browsers. Columns step 8 → 4 (≤1150px) → 2 (≤880px) → 1 (≤640px) with a 16px gap. At 8 columns a card is ~128px wide, too narrow for a long one-word name beside its icon (VARIOMETER overflowed), so above 1150px `.pname` stacks the 26px icon over the name on every card; below that the icon sits inline. Nav anchor links hide at ≤640px (logo + GitHub button remain). Wide tables live in `.tablewrap` with horizontal scroll; the page itself has no horizontal overflow down to 390px.
 
 ## Elevation & Depth
 

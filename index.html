@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KungRC Firmware Installer</title>
-<meta name="description" content="แฟลชเฟิร์มแวร์จอ ESP32-2432S028R (CYD) ผ่านเบราว์เซอร์ — Variometer, GPS Lap Timer, Autopilot, CNC Pendant, Rotary Indexer, HUD Nav, ELRS Checker">
+<meta name="description" content="แฟลชเฟิร์มแวร์จอ ESP32-2432S028R (CYD) ผ่านเบราว์เซอร์ — Variometer, GPS Lap Timer, Autopilot, CNC Pendant, Rotary Indexer, HUD Nav, ELRS Checker, LiPo Doctor">
 <meta name="theme-color" content="#101318">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -34,6 +34,7 @@
     --c-rotary: #c77dff;
     --c-hud: #e8f4ff;
     --c-chk: #ffd23f;
+    --c-lipo: #6f8cff;
     /* ชื่อเดิมที่ inline style ในเนื้อหายังอ้างถึง */
     --rule: #262c36;
   }
@@ -78,7 +79,7 @@
   .run-note { color: var(--dim); font-size: .85rem; margin: 16px 0 0; }
 
   /* ---------- การ์ดเฟิร์มแวร์ ---------- */
-  .panels { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
+  .panels { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
   @media (max-width: 1150px) { .panels { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   @media (max-width: 880px) { .panels { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 640px) { .panels { grid-template-columns: 1fr; } }
@@ -94,11 +95,12 @@
   .panel.rotary { --pc: var(--c-rotary); }
   .panel.hud    { --pc: var(--c-hud); }
   .panel.chk    { --pc: var(--c-chk); }
+  .panel.lipo   { --pc: var(--c-lipo); }
   .panel:hover, .panel:focus-within { border-color: #39414d; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }
   .pname { display: flex; align-items: center; gap: 10px; }
   .pname svg { flex: 0 0 26px; stroke: var(--pc); stroke-linecap: round; }
   .pname h2 { font-size: 1rem; font-weight: 700; color: var(--pc); margin: 0; letter-spacing: .02em; }
-  /* 7 คอลัมน์ การ์ดกว้าง ~155px — ชื่อคำเดียวยาว (VARIOMETER) ไม่พอข้างไอคอน จึงวางไอคอนเหนือชื่อทุกใบ */
+  /* 8 คอลัมน์ การ์ดกว้าง ~128px — ชื่อคำเดียวยาว (VARIOMETER) ไม่พอข้างไอคอน จึงวางไอคอนเหนือชื่อทุกใบ */
   @media (min-width: 1151px) { .pname { flex-direction: column; align-items: flex-start; gap: 8px; } }
   .pdesc { font-size: .86rem; color: var(--dim); margin: 10px 0 12px; align-self: start; }
   .inst {
@@ -168,7 +170,7 @@
   .use { display: inline-block; font-family: Consolas, monospace; font-size: .72rem; letter-spacing: .03em;
          border: 1px solid; border-radius: 4px; padding: 2px 6px; margin: 1px 2px 1px 0; white-space: nowrap; }
   .u-vario { color: var(--c-vario); } .u-lap { color: var(--c-lap); } .u-boat { color: var(--c-boat); }
-  .u-cnc { color: var(--c-cnc); } .u-rotary { color: var(--c-rotary); } .u-hud { color: var(--c-hud); } .u-chk { color: var(--c-chk); }
+  .u-cnc { color: var(--c-cnc); } .u-rotary { color: var(--c-rotary); } .u-hud { color: var(--c-hud); } .u-chk { color: var(--c-chk); } .u-lipo { color: var(--c-lipo); }
   .tablewrap { overflow-x: auto; }
 
   /* ---------- footer ---------- */
@@ -192,7 +194,7 @@
 
   <div class="hero">
     <h1>ติดตั้งเฟิร์มแวร์ ESP32 CYD ผ่านเบราว์เซอร์</h1>
-    <p class="sub">เฟิร์มแวร์พร้อมใช้ 7 ตัวสำหรับบอร์ดจอสัมผัส ESP32-2432S028R —
+    <p class="sub">เฟิร์มแวร์พร้อมใช้ 8 ตัวสำหรับบอร์ดจอสัมผัส ESP32-2432S028R —
       ติดตั้งผ่านสาย USB ได้ทันที ไม่ต้องลงโปรแกรม รองรับ Chrome และ Edge</p>
     <div class="run" aria-label="ขั้นตอนการติดตั้ง 3 ขั้น">
       <span class="rs"><b>1</b><span>เสียบบอร์ดกับคอมด้วยสาย USB แบบส่งข้อมูลได้</span></span>
@@ -624,6 +626,64 @@
     </div>
   </div>
 
+  <!-- LIPO DOCTOR -->
+  <div class="panel lipo">
+    <div class="pname">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="square">
+        <path d="M2 7 H19 V17 H2 Z"/><path d="M22 10 V14"/><path d="M5 12 H8 L9.5 9 L11.5 15 L13 12 H16"/>
+      </svg>
+      <h2>LIPO DOCTOR</h2>
+    </div>
+    <p class="pdesc">คายประจุและตรวจแบตลิเธียม 2–6S: ลงแรงดัน storage วัดความจุ ตรวจเซลล์ วัด IR พร้อมกราฟและไฟล์ CSV</p>
+    <esp-web-install-button id="lipoBtn" manifest="manifest_lipo.json">
+      <button slot="activate" class="inst">ติดตั้ง <svg aria-hidden="true" width="9" height="10" viewBox="0 0 8 10"><path d="M1.5 1.5 L6.5 5 L1.5 8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </esp-web-install-button>
+    <div class="meta">
+      <span><b id="lipoVer">v…</b></span>
+      <span id="lipoDate">อัปเดตล่าสุด: …</span>
+    </div>
+    <p class="pnote">ต้องมีบอร์ดเสริม LiPo Doctor ของ KungRC (ยังไม่วางขาย) · CYD เปล่าใช้ไม่ได้</p>
+    <div class="plinks">
+    <button class="doclink" type="button">ความสามารถ (LiPo Doctor)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>ความสามารถ (LiPo Doctor)</h3><button class="docx" type="button">ปิด</button></div>
+      <p>แบต LiPo, LiHV, Li-ion, LiFePO4 ขนาด 2–6S (นับจำนวนเซลล์เองจากสายบาลานซ์) ·
+        <b>STORAGE</b> คายลงแรงดันเก็บพร้อมปรับสมดุลเซลล์ · <b>CAPACITY</b> วัดความจุจริงเป็น mAh และ Wh ·
+        <b>CHECK</b> ดูแรงดันทุกเซลล์ · <b>IR</b> วัดความต้านทานภายในรายเซลล์และทั้งก้อน ·
+        กระแสคายประจุ 0.5–3 A ไม่เกิน 30 W · กราฟแรงดัน กระแส และอุณหภูมิ · บันทึก CSV ลงการ์ด SD ทุกงาน ·
+        แจ้ง Telegram ตอนเริ่ม ระหว่างทำ และจบงาน (แนบไฟล์ CSV) · หน้าเว็บบนมือถือดูค่าสดและกด STOP ได้ · OTA</p>
+      <p class="muted warn">บอร์ดเสริมตัดโหลดเองโดยไม่รอเฟิร์มแวร์เมื่อ CYD ค้างเกิน 2 วิ หรือฮีตซิงก์ร้อนเกิน 80 °C ·
+        มีปุ่ม STOP บนบอร์ด · เลือกชนิดแบตไม่ตรงกับแรงดันจริง เครื่องจะเตือนและไม่เริ่มงาน</p>
+    </dialog>
+    <button class="doclink" type="button">การต่อสาย (LiPo Doctor)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>การต่อสาย (LiPo Doctor)</h3><button class="docx" type="button">ปิด</button></div>
+      <table class="pin">
+        <tr><th>บอร์ดเสริม</th><th>ต่อที่บอร์ด CYD</th></tr>
+        <tr><td>J8 สาย 4 เส้น</td><td>CN1: 3.3V · IO27 (SDA) · IO22 (SCL) · GND</td></tr>
+        <tr><td>J7 สาย 4 เส้น</td><td>P1: 5V · GND</td></tr>
+      </table>
+      <p>แบต: สายไฟหลักเสียบ XT60 · สายบาลานซ์เสียบช่อง JST-XH ที่ตรงกับจำนวนเซลล์ (ช่อง 2S ถึง 6S แยกกัน) ·
+        บอร์ดเสริมจ่ายไฟ 5V ให้ CYD ทาง P1 จากแบตที่กำลังทดสอบ (ขา TX/RX ของ P1 ไม่ได้ใช้)</p>
+      <p class="muted">บอร์ดเสริมซ้อนอยู่ใต้ CYD ด้วยรูยึดชุดเดียวกับ CYD Power Pack · แบตเหลือน้อยจนบอร์ดไม่ติด ให้เสียบ USB ที่ CYD</p>
+    </dialog>
+    <button class="doclink" type="button">วิธีใช้งาน (LiPo Doctor)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>วิธีใช้งาน (LiPo Doctor)</h3><button class="docx" type="button">ปิด</button></div>
+      <ol>
+        <li>ประกอบบอร์ดเสริมใต้ CYD ต่อสาย CN1 และ P1 แล้วติดตั้งเฟิร์มแวร์จากปุ่มด้านบน</li>
+        <li>ครั้งแรกปรับเทียบกับมัลติมิเตอร์ผ่าน Serial 115200: <code>CAL TAP</code> · <code>CAL V</code> · <code>CAL I</code>
+          แล้ว <code>SAVE</code> (ค่าเก็บในบอร์ดเสริม จอขึ้น "Not calibrated" จนกว่าจะทำ)</li>
+        <li>เสียบ XT60 และสายบาลานซ์ จอขึ้นจำนวนเซลล์เอง · แถวปุ่มล่างแตะเลือกโหมด ชนิดแบต และกระแส แล้วกด <b>START</b></li>
+        <li>ระหว่างทำงาน ปุ่มซ้ายสลับดูกราฟ · ปุ่มขวาเป็น <b>STOP</b> · จบงานแล้ว CSV อยู่ในโฟลเดอร์ <code>/lipo</code> ของการ์ด SD</li>
+        <li>โหมด <b>SETUP</b>: WIFI SETUP เลือก WiFi แล้วพิมพ์รหัสบนจอ · WEB สแกน QR ต่อ WiFi ของเครื่องแล้วเปิดหน้าเว็บ
+          ตั้ง Telegram ได้ที่นั่น · CHECK UPDATE เช็กรุ่นใหม่และติดตั้งเมื่อกด UPDATE</li>
+      </ol>
+      <p class="muted">Telegram ต้องมี bot token จาก @BotFather และ chat id จาก @userinfobot</p>
+    </dialog>
+    </div>
+  </div>
+
 </div><!-- /panels -->
 
 <section id="pinout">
@@ -646,7 +706,7 @@
     <tr>
       <td><b>บอร์ด ESP32 CYD 2.8" จอสัมผัส TFT</b><br>
         <span class="muted">ตัวเครื่องหลัก — ต้องมี</span></td>
-      <td><span class="use u-vario">VARIO</span><span class="use u-lap">LAP</span><span class="use u-boat">BOAT</span><span class="use u-cnc">CNC</span><span class="use u-rotary">ROTARY</span><span class="use u-hud">HUD</span><span class="use u-chk">ELRS</span></td>
+      <td><span class="use u-vario">VARIO</span><span class="use u-lap">LAP</span><span class="use u-boat">BOAT</span><span class="use u-cnc">CNC</span><span class="use u-rotary">ROTARY</span><span class="use u-hud">HUD</span><span class="use u-chk">ELRS</span><span class="use u-lipo">LIPO</span></td>
       <td><a href="https://s.shopee.co.th/5foDlJPUiU?share_channel_code=6" target="_blank">SHOPEE ↗</a><br>
           <a href="https://s.shopee.co.th/40g0IqAmN3?share_channel_code=6" target="_blank">อีกร้าน ↗</a></td>
     </tr>
@@ -754,6 +814,7 @@ loadReleaseMeta('cnc', 'manifest_cnc.json');
 loadReleaseMeta('rotary', 'manifest_rotary.json');
 loadReleaseMeta('hud', 'manifest_hud.json');
 loadReleaseMeta('chk', 'manifest_checker.json');
+loadReleaseMeta('lipo', 'manifest_lipo.json');
 
 // ---- PWA: ติดตั้งเป็นแอปได้ + เปิดหน้า/คู่มือ/ผังพินได้ตอนไม่มีเน็ต (เฟิร์มแวร์ยังต้องใช้เน็ต) ----
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
