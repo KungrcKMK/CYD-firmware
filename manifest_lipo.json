@@ -1,1 +1,1 @@
-{"name":"KungRC LIPO DOCTOR","version":"0.3.0","updated":"2026-12-05","new_install_prompt_erase":true,"builds":[{"chipFamily":"ESP32","parts":[{"path":"web_lipo.bin","offset":0}]}]}
+{"name":"KungRC LIPO DOCTOR","version":"0.3.1","updated":"2026-12-05","new_install_prompt_erase":true,"builds":[{"chipFamily":"ESP32","parts":[{"path":"web_lipo.bin","offset":0}]}]}
