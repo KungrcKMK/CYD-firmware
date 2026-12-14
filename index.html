@@ -62,9 +62,6 @@
   .nav .links { display: flex; gap: 20px; }
   .nav .links a { color: var(--dim); font-size: .92rem; }
   .nav .links a:hover { color: var(--ink); text-decoration: none; }
-  .gh { margin-left: auto; border: 1px solid var(--line); border-radius: 6px; padding: 8px 14px;
-        color: var(--ink); font-size: .88rem; font-weight: 600; }
-  .gh:hover { background: var(--card); text-decoration: none; }
   @media (max-width: 640px) { .nav .links { display: none; } }
 
   /* ---------- hero + ขั้นตอน ---------- */
@@ -79,16 +76,13 @@
           display: flex; align-items: center; justify-content: center; }
   .run-note { color: var(--dim); font-size: .85rem; margin: 16px 0 0; }
 
-  /* ---------- การ์ดเฟิร์มแวร์ ---------- */
-  .panels { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
-  @media (max-width: 1150px) { .panels { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  @media (max-width: 880px) { .panels { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 640px) { .panels { grid-template-columns: 1fr; } }
-  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
-           padding: 18px 16px; position: relative;
-           display: grid; grid-template-rows: subgrid; grid-row: span 6; align-items: start;
-           min-width: 0; }
-  @supports not (grid-template-rows: subgrid) { .panel { display: flex; flex-direction: column; } }
+  /* ---------- รายการเฟิร์มแวร์: แถวละตัว (ผู้ใช้เลือกแบบ A 2026-12-14) ---------- */
+  .panels { margin-top: 28px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); overflow: hidden; }
+  .panel { display: grid; align-items: start; column-gap: 26px; row-gap: 6px; padding: 18px 22px;
+           grid-template-columns: minmax(180px, 220px) minmax(0, 1fr) 168px 220px;
+           grid-template-areas: "name desc btn links" "meta note btn links";
+           border-bottom: 1px solid var(--line); min-width: 0; }
+  .panel:last-child { border-bottom: 0; }
   .panel.vario  { --pc: var(--c-vario); }
   .panel.lap    { --pc: var(--c-lap); }
   .panel.boat   { --pc: var(--c-boat); }
@@ -98,13 +92,11 @@
   .panel.chk    { --pc: var(--c-chk); }
   .panel.lipo   { --pc: var(--c-lipo); }
   .panel.hour   { --pc: var(--c-hour); }
-  .panel:hover, .panel:focus-within { border-color: #39414d; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }
-  .pname { display: flex; align-items: center; gap: 10px; }
+  .panel:hover, .panel:focus-within { background: #1a2029; }
+  .pname { grid-area: name; display: flex; align-items: center; gap: 10px; }
   .pname svg { flex: 0 0 26px; stroke: var(--pc); stroke-linecap: round; }
   .pname h2 { font-size: 1rem; font-weight: 700; color: var(--pc); margin: 0; letter-spacing: .02em; }
-  /* 8 คอลัมน์ การ์ดกว้าง ~128px — ชื่อคำเดียวยาว (VARIOMETER) ไม่พอข้างไอคอน จึงวางไอคอนเหนือชื่อทุกใบ */
-  @media (min-width: 1151px) { .pname { flex-direction: column; align-items: flex-start; gap: 8px; } }
-  .pdesc { font-size: .86rem; color: var(--dim); margin: 10px 0 12px; align-self: start; }
+  .pdesc { grid-area: desc; font-size: .92rem; color: var(--ink); margin: 0; }
   .inst {
     font: inherit; font-size: .95rem; font-weight: 700;
     width: 100%; padding: 11px 10px; cursor: pointer; border-radius: 6px;
@@ -113,15 +105,29 @@
   .inst:hover, .inst:focus-visible { filter: brightness(1.12); }
   .inst svg { vertical-align: -1px; margin-left: 4px; }
   esp-web-install-button { width: 100%; display: block; }
-  .meta { display: grid; gap: 5px; justify-items: start; margin: 12px 0 2px;
+  .panel > esp-web-install-button, .panel > .lockwrap { grid-area: btn; align-self: center; }
+  .meta { grid-area: meta; display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0;
           font-size: .78rem; color: var(--dim); font-family: Consolas, monospace; font-variant-numeric: tabular-nums; }
   .meta b { color: var(--ink); font-weight: 400; }
-  .pnote { color: var(--dim); font-size: .78rem; margin: 8px 0 0; }
+  .pnote { grid-area: note; color: var(--dim); font-size: .8rem; margin: 0; }
+
+  @media (max-width: 1000px) {
+    .panel { grid-template-columns: minmax(0, 1fr) 168px;
+             grid-template-areas: "name btn" "desc btn" "meta meta" "note note" "links links"; }
+    .plinks { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 4px; }
+    .plinks .doclink { width: auto; }
+  }
+  @media (max-width: 560px) {
+    .panel { grid-template-columns: minmax(0, 1fr); padding: 16px;
+             grid-template-areas: "name" "desc" "btn" "meta" "note" "links"; }
+    .plinks { display: block; }
+    .plinks .doclink { width: 100%; }
+  }
 
   /* ---------- คู่มือ (dialog) / ตาราง ---------- */
-  .plinks { align-self: end; width: 100%; }
+  .plinks { grid-area: links; align-self: center; }
   .doclink { display: block; width: 100%; text-align: left; background: none; border: 0;
-             border-top: 1px solid var(--line); margin-top: 12px; padding: 10px 0 0;
+             padding: 3px 0;
              cursor: pointer; font: inherit; font-size: .85rem; font-weight: 600; color: var(--link);
              overflow-wrap: anywhere; }
   .doclink::before { content: ''; display: inline-block; width: 8px; height: 9px; margin-right: 8px;
@@ -212,7 +218,6 @@
       <a href="#shop">อุปกรณ์</a>
       <a href="#case">เคส 3D</a>
     </span>
-    <a class="gh" href="https://github.com/KungrcKMK/CYD-firmware">GitHub</a>
   </nav>
 
   <div class="hero">
@@ -221,7 +226,7 @@
       ติดตั้งผ่านสาย USB ได้ทันที ไม่ต้องลงโปรแกรม รองรับ Chrome และ Edge</p>
     <div class="run" aria-label="ขั้นตอนการติดตั้ง 3 ขั้น">
       <span class="rs"><b>1</b><span>เสียบบอร์ดกับคอมด้วยสาย USB แบบส่งข้อมูลได้</span></span>
-      <span class="rs"><b>2</b><span>เลือกเฟิร์มแวร์ที่ต้องการจากการ์ดข้างล่าง</span></span>
+      <span class="rs"><b>2</b><span>เลือกเฟิร์มแวร์ที่ต้องการจากรายการข้างล่าง</span></span>
       <span class="rs"><b>3</b><span>กดติดตั้ง → เลือกพอร์ต → รอจนเสร็จ</span></span>
     </div>
     <p class="run-note">ต่อไม่ติด: กดปุ่ม <code>BOOT</code> บนบอร์ดค้างไว้ตอนกดติดตั้ง ·

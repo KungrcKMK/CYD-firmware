@@ -1,6 +1,6 @@
 ---
 name: KungRC Firmware Installer
-description: Category-standard dark download page — seven brand-color install buttons on a quiet GitHub-dark ground.
+description: Category-standard dark download page — a list of brand-color install buttons on a quiet GitHub-dark ground.
 colors:
   page-bg: "#101318"
   card-surface: "#161b22"
@@ -19,6 +19,7 @@ colors:
   signal-hud: "#e8f4ff"
   signal-checker: "#ffd23f"
   signal-lipo: "#6f8cff"
+  signal-hour: "#ff7eb6"
 typography:
   display:
     fontFamily: "Orbitron, sans-serif"
@@ -82,22 +83,22 @@ components:
 
 **Creative North Star: "The Official Download Page"**
 
-This is the third visual world (replacing the collider-event-display world) and it is deliberately ordinary: a formal, category-standard firmware download page in the register of the VS Code and Chrome download pages, per the user's standing "ทางการกว่านี้" decision (2026-11-05) and PRODUCT.md's brand commitment "แนวหน้าเว็บ = ทางการ/มาตรฐานหมวด". The ground is GitHub-dark neutrals — near-black page, slightly lifted card surface, 1px hairlines — and the page spends its entire color budget in one place: the row of seven solid brand-color install buttons, one per firmware. Everything else (Thai prose, tables, dialogs, footer) stays in grayscale restraint.
+This is the third visual world (replacing the collider-event-display world) and it is deliberately ordinary: a formal, category-standard firmware download page in the register of the VS Code and Chrome download pages, per the user's standing "ทางการกว่านี้" decision (2026-11-05) and PRODUCT.md's brand commitment "แนวหน้าเว็บ = ทางการ/มาตรฐานหมวด". The ground is GitHub-dark neutrals — near-black page, slightly lifted card surface, 1px hairlines — and the page spends its entire color budget in one place: the column of solid brand-color install buttons, one per firmware row. Everything else (Thai prose, tables, dialogs, footer) stays in grayscale restraint.
 
 No themed devices survive from the old world. The only inscription of brand character is the Orbitron wordmark in the navbar; the rest of the page uses the system Thai sans at one body size with a deliberately flat heading ramp (accepted advisory: flat-type-hierarchy, corporate restraint). There is no decorative motion of any kind — no @keyframes, no transitions beyond browser defaults.
 
 **Key Characteristics:**
 - Dark neutral ground, 1px hairline borders, wide soft shadows only on hover/open state (accepted canon grammar: thin border + wide shadow)
-- Seven per-project signal colors routed through a single `--pc` custom property per card
+- Per-project signal colors routed through a single `--pc` custom property per firmware row
 - Flat type hierarchy in system sans; Consolas tabular-nums reserved for machine data
 - Static page: zero animation, hover states only
 
 ## Colors
 
-A grayscale GitHub-dark ground carrying seven saturated project signals.
+A grayscale GitHub-dark ground carrying one saturated signal per firmware project.
 
 ### Primary
-- **Project Signals** (#07e86a / #05c7f2 / #ffa02e / #f95867 / #c77dff / #e8f4ff / #ffd23f / #6f8cff): one color per firmware project (vario / lap / boat / cnc / rotary / hud / ELRS checker — yellow added 2026-11-05, user's pick / LiPo Doctor — blue added 2026-12-05, 6.2:1 against the #0d1117 button text), each routed into its card via the `--pc` custom property. It colors the card's icon stroke, the card title, the solid install button, and the project's `.use` chip in the parts table. These are the page's entire color identity.
+- **Project Signals** (#07e86a / #05c7f2 / #ffa02e / #f95867 / #c77dff / #e8f4ff / #ffd23f / #6f8cff / #ff7eb6): one color per firmware project (vario / lap / boat / cnc / rotary / hud / ELRS checker — yellow added 2026-11-05, user's pick / LiPo Doctor — blue added 2026-12-05, 6.2:1 against the #0d1117 button text / Engine Hour — pink added 2026-12-14), each routed into its card via the `--pc` custom property. It colors the card's icon stroke, the card title, the solid install button, and the project's `.use` chip in the parts table. These are the page's entire color identity.
 - **Link Cyan** (#05c7f2): all hyperlinks, selection background, and `:focus-visible` outlines. Shares a hex with the lap signal but is a separate token (`--link`).
 
 ### Neutral
@@ -136,16 +137,16 @@ A grayscale GitHub-dark ground carrying seven saturated project signals.
 
 ## Layout
 
-A single centered column, max-width 1180px with 22px gutters. Navbar (hairline bottom rule) → hero with three numbered-circle steps in a wrapping flex row (24px circles, flex-basis 300px) → the seven-card grid (one row on desktop) → three framed sections at 64px vertical rhythm → centered single-sentence footer.
+A single centered column, max-width 1180px with 22px gutters. Navbar (hairline bottom rule) → hero with three numbered-circle steps in a wrapping flex row (24px circles, flex-basis 300px) → the firmware list (one bordered block, one row per firmware) → three framed sections at 64px vertical rhythm → centered single-sentence footer.
 
-The card grid uses `grid-template-rows: subgrid` with each card spanning 6 rows (name / desc / install / meta / note / links), so rows align across cards; a flex-column fallback covers non-subgrid browsers. Columns step 8 → 4 (≤1150px) → 2 (≤880px) → 1 (≤640px) with a 16px gap. At 8 columns a card is ~128px wide, too narrow for a long one-word name beside its icon (VARIOMETER overflowed), so above 1150px `.pname` stacks the 26px icon over the name on every card; below that the icon sits inline. Nav anchor links hide at ≤640px (logo + GitHub button remain). Wide tables live in `.tablewrap` with horizontal scroll; the page itself has no horizontal overflow down to 390px.
+The firmware list (user's pick "แบบ A", 2026-12-14, replacing the 8-column card grid that left the 9th card alone on a second row) is one `.panels` block — card surface, hairline border, 10px radius — with each `.panel` a row separated by hairlines. Desktop row grid: `minmax(180px,220px) | 1fr | 168px | 220px` with areas `name desc btn links` / `meta note btn links`; the install button is vertically centered in its 168px column so the colored buttons form one scannable column. ≤1000px: two columns (`name btn` / `desc btn`, then meta, note, links as a wrapping inline row). ≤560px: one column, button full width. Adding a project adds a row; the layout never strands an item. Nav anchor links hide at ≤640px (logo remains). The navbar has no GitHub button (removed by the user 2026-12-14). Wide tables live in `.tablewrap` with horizontal scroll; the page itself has no horizontal overflow down to 390px.
 
 ## Elevation & Depth
 
 Flat at rest. Depth is tonal (well < bg < card) plus 1px hairlines; shadows exist only as state responses.
 
 ### Shadow Vocabulary
-- **Hover lift** (`box-shadow: 0 8px 24px rgba(0,0,0,.35)`): on card `:hover` / `:focus-within`, paired with the #39414d border.
+- **Row hover** (`background: #1a2029`): on firmware row `:hover` / `:focus-within`. No shadow — rows sit inside one block.
 - **Dialog float** (`box-shadow: 0 16px 48px rgba(0,0,0,.5)`): on open `.docdlg`, over an rgba(8,10,14,.7) backdrop.
 
 ### Named Rules
@@ -158,8 +159,7 @@ Rectangles with a three-step radius scale: 4px (code chips, `.use` chips, inline
 ## Components
 
 ### Buttons
-- **Install (primary):** solid `--pc` fill, dark #0d1117 text, 700 weight .95rem, full card width, 11px 10px padding, 6px radius, borderless. Hover/focus: `filter: brightness(1.12)` only. Wraps an `esp-web-install-button` web component. Trailing inline chevron SVG in currentColor.
-- **Ghost (GitHub):** transparent, 1px hairline, 6px radius, 8px 14px, ink text .88rem/600. Hover fills with card surface.
+- **Install (primary):** solid `--pc` fill, dark #0d1117 text, 700 weight .95rem, full width of its 168px column, 11px 10px padding, 6px radius, borderless. Hover/focus: `filter: brightness(1.12)` only. Wraps an `esp-web-install-button` web component. Trailing inline chevron SVG in currentColor.
 - **Doclink (tertiary):** full-width text button in link cyan .85rem/600, top hairline rule, masked-SVG chevron prefix in dim-2. Hover turns ink.
 - **Dialog close (`.docx`):** small hairline-bordered button, dim text .8rem, masked-SVG X prefix; hover brightens border, glyph, and text to ink.
 
@@ -170,14 +170,14 @@ Rectangles with a three-step radius scale: 4px (code chips, `.use` chips, inline
 - **Corner Style:** 10px.
 - **Background:** card surface #161b22 on 1px hairline; section `.frame` uses the identical recipe at 20px padding.
 - **Shadow Strategy:** flat at rest; hover lift + #39414d border (see Elevation).
-- **Internal Padding:** 18px 16px; six subgrid rows keep siblings aligned.
+- **Internal Padding:** 18px 22px per firmware row (16px on phones).
 
 ### Tables
 - **Pin tables:** full hairline cell borders, .82rem; heads on well background, dim 600; last column Consolas .8rem.
 - **Shop table:** row rules only (head rule in dim-2), 11px 6px cells, nowrap cyan links.
 
 ### Navigation
-- Single hairline-ruled row: Orbitron wordmark, dim .92rem anchor links (hover: ink, no underline), ghost GitHub button pushed right. Links hidden ≤640px.
+- Single hairline-ruled row: Orbitron wordmark, dim .92rem anchor links (hover: ink, no underline). No GitHub button. Links hidden ≤640px.
 
 ### Dialogs (signature)
 Twenty native `<dialog>` manuals share one neutral recipe: card surface, hairline border, 10px radius, 22px 26px padding, `min(680px, 100vw - 32px)` wide, 82vh max with scroll, dialog-float shadow, dark backdrop. Head row: 1.15rem/700 ink h3 + `.docx` close over a hairline rule. Cautions use `.warn` — amber masked-SVG triangle prefix on dim text. Dialogs never take the project's signal color; the card behind them already said which project this is.
