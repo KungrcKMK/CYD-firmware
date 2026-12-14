@@ -105,7 +105,7 @@
     ],
     "rules": [
       { "name": "The Signal-Button Rule", "body": "The solid brand-color install buttons in one row are the page's entire color identity on a neutral ground. Never mute them, gradient them, or unify them to one accent. New surfaces inherit the neutral ground; a project signal appears only via --pc on that project's own elements.", "section": "colors" },
-      { "name": "The Amber Exception Rule", "body": "Outside the cards, saturated color appears only as: link cyan, amber code text, and the amber masked-SVG warning triangle on .warn notes. Nothing else on the neutral ground gets a hue.", "section": "colors" },
+      { "name": "The Amber Exception Rule", "body": "Outside the cards, saturated color appears only as: link cyan, amber code text, and the amber masked-SVG warning triangle on .warn notes, and brand orange (#ff8c00) in the one shop support callout. Nothing else on the neutral ground gets a hue.", "section": "colors" },
       { "name": "The One Wordmark Rule", "body": "Orbitron appears on the .logo and nowhere else. Headings, buttons, and labels never borrow it.", "section": "typography" },
       { "name": "The Machine Data Rule", "body": "Consolas with tabular-nums is reserved for values a machine produced: versions, dates, pin names, project chips. Thai prose never sets in it.", "section": "typography" },
       { "name": "The Flat-By-Default Rule", "body": "Surfaces carry no shadow at rest. A shadow means the user did something: hover, focus, or an open dialog. Both shadows are soft and offset-down; no hard offset shadows anywhere.", "section": "elevation" }

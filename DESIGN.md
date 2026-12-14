@@ -20,6 +20,7 @@ colors:
   signal-checker: "#ffd23f"
   signal-lipo: "#6f8cff"
   signal-hour: "#ff7eb6"
+  brand-orange: "#ff8c00"
 typography:
   display:
     fontFamily: "Orbitron, sans-serif"
@@ -110,10 +111,13 @@ A grayscale GitHub-dark ground carrying one saturated signal per firmware projec
 - **Dim** (#98a1ad) / **Dim-2** (#6c7683): secondary prose / faintest marks (chevron glyphs, shop-table head rule).
 - **Hover Border** (#39414d): card border on hover/focus-within.
 
+### Accent
+- **Brand Orange** (#ff8c00): KungRC brand orange (the "RC" in the credit and icon). On the page it appears only in the shop support callout (see Components) — never on firmware rows, buttons or dialogs.
+
 ### Named Rules
 **The Signal-Button Rule.** The solid brand-color install buttons in one row are the page's entire color identity on a neutral ground. Never mute them, gradient them, or unify them to one accent. New surfaces inherit the neutral ground; a project signal appears only via `--pc` on that project's own elements.
 
-**The Amber Exception Rule.** Outside the cards, saturated color appears only as: link cyan, amber `code` text, and the amber masked-SVG warning triangle on `.warn` notes. Nothing else on the neutral ground gets a hue.
+**The Amber Exception Rule.** Outside the cards, saturated color appears only as: link cyan, amber `code` text, the amber masked-SVG warning triangle on `.warn` notes, and brand orange in the one shop support callout. Nothing else on the neutral ground gets a hue.
 
 ## Typography
 
@@ -175,6 +179,7 @@ Rectangles with a three-step radius scale: 4px (code chips, `.use` chips, inline
 ### Tables
 - **Pin tables:** full hairline cell borders, .82rem; heads on well background, dim 600; last column Consolas .8rem.
 - **Shop table:** row rules only (head rule in dim-2), 11px 6px cells, nowrap cyan links.
+- **Support callout (`.support`, above the shop table; user's pick "แบบ B", 2026-12-14):** asks visitors to buy through the affiliate SHOPEE links. Brand-orange tint box: rgba(255,140,0,.12) fill, 1px rgba(255,140,0,.55) border, 10px radius, 22px 26px padding. 1.6rem brand-orange headline, then a wrapping list of three points at 1.05rem ink, each prefixed with a bold orange ✓. The only tinted box on the page; do not reuse it elsewhere.
 
 ### Navigation
 - Single hairline-ruled row: Orbitron wordmark, dim .92rem anchor links (hover: ink, no underline). No GitHub button. Links hidden ≤640px.
