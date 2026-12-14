@@ -180,7 +180,10 @@
   .u-vario { color: var(--c-vario); } .u-lap { color: var(--c-lap); } .u-boat { color: var(--c-boat); }
   .u-cnc { color: var(--c-cnc); } .u-rotary { color: var(--c-rotary); } .u-hud { color: var(--c-hud); } .u-chk { color: var(--c-chk); } .u-lipo { color: var(--c-lipo); } .u-hour { color: var(--c-hour); }
   .tablewrap { overflow-x: auto; }
-  .support { margin: 14px 0 0; max-width: 78ch; font-size: .9rem; color: var(--ink); }
+  .support { margin: 18px 0 0; padding: 22px 26px; background: rgba(255,140,0,.12); border: 1px solid rgba(255,140,0,.55); border-radius: 10px; }
+  .support strong { display: block; font-size: 1.6rem; line-height: 1.35; color: #ff8c00; }
+  .support ul { margin: 12px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 1.05rem; color: var(--ink); }
+  .support li::before { content: "✓ "; color: #ff8c00; font-weight: 700; }
 
   /* ---------- ปุ่มติดตั้งที่ต้องใช้รหัส (Variometer) ---------- */
   .lockwrap { width: 100%; }
@@ -816,8 +819,8 @@
 <section id="shop">
   <div class="shead"><h2>อุปกรณ์ที่ใช้</h2>
     <span class="thai">ลิงก์ร้านแนะนำ</span></div>
-  <p class="support">อยากสนับสนุนโปรเจค KungRC ให้มีเฟิร์มแวร์ฟรีตัวต่อไป ช่วยได้ง่าย ๆ ด้วยการกดสั่งซื้อผ่านลิงก์ SHOPEE ในตารางนี้ —
-    ร้านจ่ายค่าแนะนำเล็กน้อยให้เรา ราคาที่คุณจ่ายเท่าเดิมทุกบาท · ร้านทั้งหมดส่งจากในประเทศ คัดจากรีวิวดีและยอดขายสูง</p>
+  <div class="support"><strong>ช่วยสนับสนุน KungRC — กดซื้อผ่านลิงก์ SHOPEE ในตารางนี้</strong>
+    <ul><li>ราคาที่คุณจ่ายเท่าเดิมทุกบาท</li><li>ร้านจ่ายค่าแนะนำให้เรา เป็นทุนทำเฟิร์มแวร์ฟรีตัวต่อไป</li><li>ส่งจากในประเทศ คัดจากรีวิวดีและยอดขายสูง</li></ul></div>
   <div class="tablewrap">
   <table class="shop">
     <tr><th>อุปกรณ์</th><th>ใช้กับ</th><th></th></tr>
