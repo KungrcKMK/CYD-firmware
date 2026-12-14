@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KungRC Firmware Installer</title>
-<meta name="description" content="แฟลชเฟิร์มแวร์จอ ESP32-2432S028R (CYD) ผ่านเบราว์เซอร์ — Variometer, GPS Lap Timer, Autopilot, CNC Pendant, Rotary Indexer, HUD Nav, ELRS Checker, LiPo Doctor">
+<meta name="description" content="แฟลชเฟิร์มแวร์จอ ESP32-2432S028R (CYD) ผ่านเบราว์เซอร์ — Variometer, GPS Lap Timer, Autopilot, CNC Pendant, Rotary Indexer, HUD Nav, ELRS Checker, LiPo Doctor, Engine Hour">
 <meta name="theme-color" content="#101318">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -35,6 +35,7 @@
     --c-hud: #e8f4ff;
     --c-chk: #ffd23f;
     --c-lipo: #6f8cff;
+    --c-hour: #ff7eb6;
     /* ชื่อเดิมที่ inline style ในเนื้อหายังอ้างถึง */
     --rule: #262c36;
   }
@@ -96,6 +97,7 @@
   .panel.hud    { --pc: var(--c-hud); }
   .panel.chk    { --pc: var(--c-chk); }
   .panel.lipo   { --pc: var(--c-lipo); }
+  .panel.hour   { --pc: var(--c-hour); }
   .panel:hover, .panel:focus-within { border-color: #39414d; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }
   .pname { display: flex; align-items: center; gap: 10px; }
   .pname svg { flex: 0 0 26px; stroke: var(--pc); stroke-linecap: round; }
@@ -170,8 +172,29 @@
   .use { display: inline-block; font-family: Consolas, monospace; font-size: .72rem; letter-spacing: .03em;
          border: 1px solid; border-radius: 4px; padding: 2px 6px; margin: 1px 2px 1px 0; white-space: nowrap; }
   .u-vario { color: var(--c-vario); } .u-lap { color: var(--c-lap); } .u-boat { color: var(--c-boat); }
-  .u-cnc { color: var(--c-cnc); } .u-rotary { color: var(--c-rotary); } .u-hud { color: var(--c-hud); } .u-chk { color: var(--c-chk); } .u-lipo { color: var(--c-lipo); }
+  .u-cnc { color: var(--c-cnc); } .u-rotary { color: var(--c-rotary); } .u-hud { color: var(--c-hud); } .u-chk { color: var(--c-chk); } .u-lipo { color: var(--c-lipo); } .u-hour { color: var(--c-hour); }
   .tablewrap { overflow-x: auto; }
+
+  /* ---------- ปุ่มติดตั้งที่ต้องใช้รหัส (Variometer) ---------- */
+  .lockwrap { width: 100%; }
+  .lockwrap [hidden] { display: none; }   /* esp-web-install-button ตั้ง display:block ไว้ ทับ hidden */
+  .lockbtn svg { vertical-align: -1px; margin: 0 4px 0 0; }
+  .codeform label { display: block; font-size: .85rem; color: var(--dim); margin: 14px 0 6px; }
+  .coderow { display: flex; gap: 8px; }
+  .coderow input { flex: 1; min-width: 0; font: inherit; font-family: Consolas, monospace; font-size: 1rem;
+                   letter-spacing: .08em; text-transform: uppercase; color: var(--ink); background: var(--well);
+                   border: 1px solid var(--line); border-radius: 6px; padding: 9px 12px; }
+  .coderow input:focus-visible { border-color: var(--link); outline-offset: 1px; }
+  .codego { font: inherit; font-size: .92rem; font-weight: 700; padding: 9px 16px; border: 0; border-radius: 6px;
+            background: var(--c-vario); color: #0d1117; cursor: pointer; }
+  .codego:hover, .codego:focus-visible { filter: brightness(1.12); }
+  .reqsteps { margin: 4px 0 14px; } .reqsteps li { margin: 4px 0; }
+  .reqbox { margin-top: 12px; }
+  .reqbox textarea { width: 100%; font-family: Consolas, monospace; font-size: .75rem; color: var(--dim);
+                     background: var(--well); border: 1px solid var(--line); border-radius: 6px; padding: 8px; resize: vertical;
+                     overflow-wrap: anywhere; }
+  .copybtn::before { display: none; }
+  .codemsg { min-height: 1.4em; margin: 8px 0 0; font-size: .85rem; color: var(--c-cnc); }
 
   /* ---------- footer ---------- */
   footer { margin: 72px 0 0; border-top: 1px solid var(--line); padding: 22px 0 48px; text-align: center; }
@@ -194,7 +217,7 @@
 
   <div class="hero">
     <h1>ติดตั้งเฟิร์มแวร์ ESP32 CYD ผ่านเบราว์เซอร์</h1>
-    <p class="sub">เฟิร์มแวร์พร้อมใช้ 8 ตัวสำหรับบอร์ดจอสัมผัส ESP32-2432S028R —
+    <p class="sub">เฟิร์มแวร์พร้อมใช้ 9 ตัวสำหรับบอร์ดจอสัมผัส ESP32-2432S028R —
       ติดตั้งผ่านสาย USB ได้ทันที ไม่ต้องลงโปรแกรม รองรับ Chrome และ Edge</p>
     <div class="run" aria-label="ขั้นตอนการติดตั้ง 3 ขั้น">
       <span class="rs"><b>1</b><span>เสียบบอร์ดกับคอมด้วยสาย USB แบบส่งข้อมูลได้</span></span>
@@ -219,9 +242,34 @@
       <h2>VARIOMETER</h2>
     </div>
     <p class="pdesc">เครื่องวัดอัตราไต่ระดับ (วาริโอ) สำหรับร่มร่อน / พารามอเตอร์</p>
-    <esp-web-install-button id="varioBtn" manifest="manifest_vario.json">
-      <button slot="activate" class="inst">ติดตั้ง <svg aria-hidden="true" width="9" height="10" viewBox="0 0 8 10"><path d="M1.5 1.5 L6.5 5 L1.5 8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    </esp-web-install-button>
+    <div class="lockwrap">
+      <button type="button" class="inst lockbtn" id="varioLockBtn"><svg aria-hidden="true" width="11" height="12" viewBox="0 0 11 12"><rect x="1.2" y="5.2" width="8.6" height="6" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.2 5.2 V3.6 a2.3 2.3 0 0 1 4.6 0 V5.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg> ติดตั้ง (ใช้รหัส)</button>
+      <esp-web-install-button id="varioBtn" manifest="manifest_vario.json" hidden>
+        <button slot="activate" class="inst">ติดตั้ง <svg aria-hidden="true" width="9" height="10" viewBox="0 0 8 10"><path d="M1.5 1.5 L6.5 5 L1.5 8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </esp-web-install-button>
+      <dialog class="docdlg" id="varioLockDlg" aria-labelledby="varioLockTitle">
+        <div class="dochead"><h3 id="varioLockTitle">รหัสติดตั้ง Variometer</h3><button class="docx" type="button">ปิด</button></div>
+        <ol class="reqsteps">
+          <li>กด <b>ขอรหัสทางอีเมล</b> ใส่ชื่อและเบอร์โทรในอีเมลแล้วกดส่ง</li>
+          <li>KungRC จะโทรกลับไปบอกรหัส 6 หลัก</li>
+          <li>ใส่รหัสในช่องข้างล่าง <b>ด้วยเครื่องและเบราว์เซอร์เดียวกับที่กดขอ</b></li>
+        </ol>
+        <button type="button" class="codego" id="varioReqBtn">ขอรหัสทางอีเมล</button>
+        <div class="reqbox" id="varioReqBox" hidden>
+          <p class="muted">อีเมลไม่เปิดขึ้นมา: คัดลอกข้อความนี้ส่งไปที่ <b>pitak.ttg@gmail.com</b> พร้อมชื่อและเบอร์โทร</p>
+          <textarea id="varioReqText" readonly rows="4"></textarea>
+          <button type="button" class="docx copybtn" id="varioReqCopy">คัดลอก</button>
+        </div>
+        <form class="codeform" id="varioCodeForm">
+          <label for="varioCode">รหัส 6 หลักที่ได้ทางโทรศัพท์</label>
+          <div class="coderow">
+            <input id="varioCode" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" maxlength="6">
+            <button type="submit" class="codego">ปลดล็อก</button>
+          </div>
+          <p class="codemsg" id="varioCodeMsg" role="status"></p>
+        </form>
+      </dialog>
+    </div>
     <div class="meta">
       <span><b id="varioVer">v…</b></span>
       <span id="varioDate">อัปเดตล่าสุด: …</span>
@@ -692,6 +740,60 @@
     </div>
   </div>
 
+  <!-- ENGINE HOUR -->
+  <div class="panel hour">
+    <div class="pname">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="square">
+        <circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5 V13.5 L14.8 15.3"/><path d="M9.5 2.5 H14.5"/><path d="M12 2.5 V6"/>
+      </svg>
+      <h2>ENGINE HOUR</h2>
+    </div>
+    <p class="pdesc">นับชั่วโมงเครื่องยนต์ตั้งแต่เปิดกุญแจ เตือนรอบเปลี่ยนน้ำมัน สำรองค่าลงการ์ด SD จอภาษาไทย</p>
+    <esp-web-install-button id="hourBtn" manifest="manifest_hour.json">
+      <button slot="activate" class="inst">ติดตั้ง <svg aria-hidden="true" width="9" height="10" viewBox="0 0 8 10"><path d="M1.5 1.5 L6.5 5 L1.5 8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </esp-web-install-button>
+    <div class="meta">
+      <span><b id="hourVer">v…</b></span>
+      <span id="hourDate">อัปเดตล่าสุด: …</span>
+    </div>
+    <p class="pnote">ไฟจากสวิตช์กุญแจผ่านอะแดปเตอร์ 12V→USB · ไม่ต้องต่อเซ็นเซอร์เพิ่ม</p>
+    <div class="plinks">
+    <button class="doclink" type="button">ความสามารถ (Engine Hour)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>ความสามารถ (Engine Hour)</h3><button class="docx" type="button">ปิด</button></div>
+      <p>เริ่มนับเองทันทีที่ไฟเข้าบอร์ด · หน้าหลักแสดงชั่วโมงสะสม นาที และเวลาของรอบนี้ ·
+        บันทึกค่าทุก 10 วินาที ไฟดับกะทันหันเสียไม่เกิน 10 วินาที ·
+        <b>เตือนเปลี่ยนน้ำมัน</b> ตามชั่วโมงที่ตั้ง (ตัวเลขเป็นสีแดงและบี๊บเมื่อถึงรอบ) ·
+        <b>รหัสล็อก 4 หลัก</b> กันคนอื่นแก้ชั่วโมง · ล้างค่าต้องพิมพ์ Yes ยืนยันทุกครั้ง ·
+        <b>สำรองลงการ์ด SD</b> อัตโนมัติทุก 10 นาที ย้ายการ์ดไปบอร์ดใหม่แล้วกู้คืนได้ ·
+        ปรับความสว่างจอ 4 ระดับ · กลับจอ 180° ย้ายฝั่งเสียบสาย · จอไทย/อังกฤษ · OTA</p>
+    </dialog>
+    <button class="doclink" type="button">การต่อสาย (Engine Hour)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>การต่อสาย (Engine Hour)</h3><button class="docx" type="button">ปิด</button></div>
+      <table class="pin">
+        <tr><th>อุปกรณ์</th><th>ต่อที่บอร์ด CYD</th></tr>
+        <tr><td>อะแดปเตอร์ 12V→USB 5V (ต่อหลังสวิตช์กุญแจ)</td><td>ช่อง USB ของบอร์ด</td></tr>
+        <tr><td>การ์ด microSD (ไม่บังคับ แนะนำ)</td><td>ช่องการ์ดบนบอร์ด</td></tr>
+        <tr><td>ลำโพงจิ๋ว 4Ω (ไม่บังคับ)</td><td>ช่อง SPEAK (IO26 / GND)</td></tr>
+      </table>
+      <p class="muted warn">ใช้อะแดปเตอร์รถที่มีวงจรกันไฟกระชาก · ตอนสตาร์ทเครื่องไฟอาจตกจนบอร์ดรีสตาร์ท ค่าที่นับไม่หาย</p>
+    </dialog>
+    <button class="doclink" type="button">วิธีใช้งาน (Engine Hour)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>วิธีใช้งาน (Engine Hour)</h3><button class="docx" type="button">ปิด</button></div>
+      <ol>
+        <li>หน้า <b>ตั้งค่า</b> กด <b>ตั้งชั่วโมงเครื่อง</b> ใส่ชั่วโมงตามหน้าปัดเดิม (เช่น 1234.5) แล้วกดใช่</li>
+        <li>หน้า <b>บำรุงรักษา</b> ตั้งรอบน้ำมัน (เช่น ทุก 100 ชม.) · เปลี่ยนน้ำมันเสร็จกด <b>เปลี่ยนน้ำมันแล้ว</b></li>
+        <li>ถ้าเครื่องมีคนอื่นใช้ ตั้ง <b>รหัสล็อก</b> ในหน้าบำรุงรักษา (ลืมรหัส ปลดได้ผ่านสาย USB)</li>
+        <li>เสียบการ์ด SD ทิ้งไว้ในเครื่อง · บอร์ดเสียให้ย้ายการ์ดไปบอร์ดใหม่ ติดตั้งเฟิร์มแวร์ แล้วกด <b>กู้คืนจาก SD</b></li>
+        <li>ตั้ง WiFi ในหน้าตั้งค่า แล้วกด <b>อัปเดตเฟิร์มแวร์ (OTA)</b> รับรุ่นใหม่</li>
+      </ol>
+      <p class="muted">หน้าหลักไม่มีปุ่ม กันนิ้วโดนพลาด · ใช้ปุ่ม &lt; / &gt; ด้านล่างเปลี่ยนหน้า</p>
+    </dialog>
+    </div>
+  </div>
+
 </div><!-- /panels -->
 
 <section id="pinout">
@@ -714,7 +816,7 @@
     <tr>
       <td><b>บอร์ด ESP32 CYD 2.8" จอสัมผัส TFT</b><br>
         <span class="muted">ตัวเครื่องหลัก — ต้องมี</span></td>
-      <td><span class="use u-vario">VARIO</span><span class="use u-lap">LAP</span><span class="use u-boat">BOAT</span><span class="use u-cnc">CNC</span><span class="use u-rotary">ROTARY</span><span class="use u-hud">HUD</span><span class="use u-chk">ELRS</span><span class="use u-lipo">LIPO</span></td>
+      <td><span class="use u-vario">VARIO</span><span class="use u-lap">LAP</span><span class="use u-boat">BOAT</span><span class="use u-cnc">CNC</span><span class="use u-rotary">ROTARY</span><span class="use u-hud">HUD</span><span class="use u-chk">ELRS</span><span class="use u-lipo">LIPO</span><span class="use u-hour">HOUR</span></td>
       <td><a href="https://s.shopee.co.th/5foDlJPUiU?share_channel_code=6" target="_blank">SHOPEE ↗</a><br>
           <a href="https://s.shopee.co.th/40g0IqAmN3?share_channel_code=6" target="_blank">อีกร้าน ↗</a></td>
     </tr>
@@ -823,6 +925,78 @@ loadReleaseMeta('rotary', 'manifest_rotary.json');
 loadReleaseMeta('hud', 'manifest_hud.json');
 loadReleaseMeta('chk', 'manifest_checker.json');
 loadReleaseMeta('lipo', 'manifest_lipo.json');
+loadReleaseMeta('hour', 'manifest_hour.json');
+
+// ---- ปุ่มติดตั้ง Variometer ต้องขอรหัสทีละคำขอ (ผู้ใช้สั่ง 2026-12-14) ----
+// กดขอ: สุ่มรหัส 6 หลักในเบราว์เซอร์ → เข้ารหัสด้วยกุญแจสาธารณะ RSA ของ KungRC ใส่อีเมล → เจ้าของถอดด้วย owner-vario.html แล้วโทรบอก
+// หน้าเว็บเก็บแค่แฮชของรหัส ผู้ขอจึงเห็นรหัสจากอีเมลของตัวเองไม่ได้ และรหัสใช้ได้กับเบราว์เซอร์ที่ขอเท่านั้น
+// shortcut: ล็อกฝั่งเบราว์เซอร์เท่านั้น ไฟล์ .bin ใน repo สาธารณะยังดาวน์โหลดตรงได้ — กันจริงต้องย้ายไฟล์ไปที่ที่มีเซิร์ฟเวอร์ตรวจสิทธิ์
+var VARIO_PUB = 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2iqdiz/KutBX+T2OwnpP4uNpAFOCisuaUAIuBAFsFnO21PJJZgTVm/Ps03VMDHvyf4XUwNf4c6FDub8nQI/GqoST2j5EHYUZIysj5o5qZLGQiFBrXKyTpHApMXi2f899QfWMlW33T4jmLeR5B9/9Q+F2ajKUUaqMwPe/RtjUfdyjOzjH1F38av6jfC7ENVyOPg9VKNVTg4bLm4BSezSI1x6iEjtG8v0vK+/lHy3PHcMm07CaGLLZRTn7vfwzRYlyWMniQLP7SOJWhW2wlrJErh65h49w1LE/hKMndejx26SRQP1+9D8pGDt/7CLG09E8RpTLvA4culQjj7McIOIFmQIDAQAB';
+var VARIO_MAIL = 'pitak.ttg@gmail.com';
+function b64(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))); }
+function sha256hex(text) {
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode('kungrc-vario-v2:' + text)).then(function (buf) {
+    return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+  });
+}
+function varioUnlocked() {
+  document.getElementById('varioLockBtn').hidden = true;
+  document.getElementById('varioBtn').hidden = false;
+}
+try { if (localStorage.getItem('kungrc_vario_unlock2') === '1') varioUnlocked(); } catch (e) {}
+(function () {
+  var dlg = document.getElementById('varioLockDlg');
+  var input = document.getElementById('varioCode'), msg = document.getElementById('varioCodeMsg');
+  var box = document.getElementById('varioReqBox'), text = document.getElementById('varioReqText');
+  function pending() { try { return JSON.parse(localStorage.getItem('kungrc_vario_req') || 'null'); } catch (e) { return null; } }
+  function body(ct) {
+    return 'ขอรหัสติดตั้ง Variometer\n\nชื่อ: \nเบอร์โทรกลับ: \n\nเลขคำขอ (ห้ามแก้):\n' + ct + '\n';
+  }
+  function showReq(ct) {
+    text.value = body(ct); box.hidden = false;
+    location.href = 'mailto:' + VARIO_MAIL + '?subject=' + encodeURIComponent('ขอรหัสติดตั้ง Variometer') +
+                    '&body=' + encodeURIComponent(body(ct));
+  }
+  document.getElementById('varioLockBtn').addEventListener('click', function () {
+    msg.textContent = '';
+    var p = pending();
+    if (p) { text.value = body(p.ct); box.hidden = false; }
+    dlg.showModal();
+  });
+  document.getElementById('varioReqBtn').addEventListener('click', function () {
+    var p = pending();
+    if (p) { showReq(p.ct); return; }                 // ขอไปแล้ว: ส่งคำขอเดิมซ้ำ รหัสที่โทรบอกจะยังตรง
+    var n = new Uint32Array(1); crypto.getRandomValues(n);
+    var code = String(n[0] % 1000000).padStart(6, '0');
+    var der = Uint8Array.from(atob(VARIO_PUB), function (c) { return c.charCodeAt(0); });
+    crypto.subtle.importKey('spki', der, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt'])
+      .then(function (key) { return crypto.subtle.encrypt({ name: 'RSA-OAEP' }, key, new TextEncoder().encode(code)); })
+      .then(function (ct) {
+        var c64 = b64(ct);
+        return sha256hex(code).then(function (h) {
+          localStorage.setItem('kungrc_vario_req', JSON.stringify({ h: h, ct: c64 }));
+          showReq(c64);
+        });
+      })
+      .catch(function () { msg.textContent = 'เบราว์เซอร์นี้สร้างคำขอไม่ได้ ลองใช้ Chrome หรือ Edge รุ่นใหม่'; });
+  });
+  document.getElementById('varioReqCopy').addEventListener('click', function () {
+    navigator.clipboard.writeText(text.value).then(function () { msg.textContent = 'คัดลอกแล้ว'; });
+  });
+  document.getElementById('varioCodeForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var code = input.value.replace(/\D/g, ''), p = pending();
+    if (!p) { msg.textContent = 'กดขอรหัสทางอีเมลก่อน'; return; }
+    if (code.length !== 6) { msg.textContent = 'รหัสต้องเป็นตัวเลข 6 หลัก'; return; }
+    sha256hex(code).then(function (h) {
+      if (h !== p.h) { msg.textContent = 'รหัสไม่ตรงกับคำขอของเครื่องนี้ ตรวจตัวเลขอีกครั้ง'; return; }
+      try { localStorage.setItem('kungrc_vario_unlock2', '1'); localStorage.removeItem('kungrc_vario_req'); } catch (e) {}
+      dlg.close();
+      varioUnlocked();
+      document.querySelector('#varioBtn .inst').focus();
+    });
+  });
+})();
 
 // ---- PWA: ติดตั้งเป็นแอปได้ + เปิดหน้า/คู่มือ/ผังพินได้ตอนไม่มีเน็ต (เฟิร์มแวร์ยังต้องใช้เน็ต) ----
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
