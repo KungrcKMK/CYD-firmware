@@ -1,0 +1,1 @@
+{"name":"KungRC ENGINE HOUR","version":"1.1.0","updated":"2026-12-14","new_install_prompt_erase":true,"builds":[{"chipFamily":"ESP32","parts":[{"path":"web_hour.bin","offset":0}]}]}
