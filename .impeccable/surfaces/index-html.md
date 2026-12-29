@@ -1,13 +1,13 @@
 ---
 version: 1
 slug: "index-html"
-primary_target: "index.html"
+primary_target: "firmware/index.html"
 related_targets: []
 ---
 
 ## Scope
 
-หน้าเดียว `index.html` (kungrc.dev) — โหมด Persuade: ผู้มาใหม่ต้องแฟลชสำเร็จเร็วสุด · คงฟังก์ชันเดิมครบ: esp-web-install-button ×8, เวอร์ชัน/วันที่จาก manifest, คู่มือแบบ dialog ×23, ตารางต่อสาย, ร้านค้า Shopee, ผังพิน, เคส 3D · ไม่มีตัวนับ interest (ถอดถาวร) · footer ไม่มีประโยค "ไม่ต้องกลับมาหน้านี้อีก" และไม่มีลิงก์ GitHub ซ้ำ (ผู้ใช้สั่งตัด 2026-11-05)
+หน้าเดียว `firmware/index.html` (kungrc.dev/firmware/) — โหมด Persuade: ผู้มาใหม่ต้องแฟลชสำเร็จเร็วสุด · คงฟังก์ชันเดิมครบ: esp-web-install-button ×8, เวอร์ชัน/วันที่จาก manifest, คู่มือแบบ dialog ×23, ตารางต่อสาย, ร้านค้า Shopee, ผังพิน, เคส 3D · ไม่มีตัวนับ interest (ถอดถาวร) · footer ไม่มีประโยค "ไม่ต้องกลับมาหน้านี้อีก" และไม่มีลิงก์ GitHub ซ้ำ (ผู้ใช้สั่งตัด 2026-11-05)
 
 ## Direction contract
 

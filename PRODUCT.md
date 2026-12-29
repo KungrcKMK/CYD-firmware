@@ -2,6 +2,12 @@
 
 <!-- impeccable:product-schema 1 -->
 
+> **ผังเว็บ (ผู้ใช้สั่ง 2026-12-29):** `/` = หน้ารวมผลงาน (`index.html`) · `/firmware/` = หน้าติดตั้งเฟิร์มแวร์ (`firmware/index.html` ย้ายมาจาก `/`) · เอกสารส่วนที่เหลือของไฟล์นี้พูดถึงหน้าติดตั้ง
+> - `manifest_*.json`, `web_*.bin`, `ota*/`, `sw.js`, `CNAME` อยู่ที่รากเหมือนเดิม ขั้นตอนปล่อยรุ่นไม่เปลี่ยน
+> - เพิ่มเฟิร์มแวร์ใหม่ = เพิ่มแถวใน `firmware/index.html` (ใส่ `id`) และเพิ่มรายการใน `index.html`
+> - หน้ารวมผลงานไม่เก็บวิดีโอและไฟล์โมเดล ใช้ลิงก์ TikTok, YouTube, Facebook, Instagram, Thingiverse (ผู้ใช้สั่ง)
+> - ก่อน push: `python tests/test_site.py` ต้องผ่านทั้งหมด
+
 ## Platform
 
 web

@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KungRC Firmware Installer</title>
+<meta name="description" content="แฟลชเฟิร์มแวร์จอ ESP32-2432S028R (CYD) ผ่านเบราว์เซอร์ — Variometer, GPS Lap Timer, Autopilot, CNC Pendant, Rotary Indexer, HUD Nav, ELRS Checker, LiPo Doctor, Engine Hour">
+<meta name="theme-color" content="#101318">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../icons/favicon-16.png" sizes="16x16" type="image/png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<style>
+  @font-face {
+    font-family: 'Orbitron';
+    src: url("../orbitron.ttf") format('truetype');
+    font-weight: 400 900;
+    font-display: swap;
+  }
+  :root {
+    --bg: #101318;
+    --card: #161b22;
+    --line: #262c36;
+    --well: #0d1117;
+    --ink: #e6e9ee;
+    --dim: #98a1ad;
+    --dim2: #6c7683;
+    --link: #05c7f2;
+    --c-vario: #07e86a;
+    --c-lap: #05c7f2;
+    --c-boat: #ffa02e;
+    --c-cnc: #f95867;
+    --c-rotary: #c77dff;
+    --c-hud: #e8f4ff;
+    --c-chk: #ffd23f;
+    --c-lipo: #6f8cff;
+    --c-hour: #ff7eb6;
+    /* ชื่อเดิมที่ inline style ในเนื้อหายังอ้างถึง */
+    --rule: #262c36;
+  }
+  * { box-sizing: border-box; }
+  html { scrollbar-color: var(--line) var(--bg); scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: 'Segoe UI', 'Noto Sans Thai', Tahoma, sans-serif;
+    font-size: 16px; line-height: 1.6;
+  }
+  ::selection { background: var(--link); color: var(--bg); }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  code { font-family: Consolas, monospace; background: var(--well); border: 1px solid var(--line);
+         border-radius: 4px; padding: 1px 7px; color: var(--c-boat); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 22px; }
+
+  /* ---------- navbar ---------- */
+  .nav { display: flex; align-items: center; gap: 24px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .logo { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 1.02rem;
+          letter-spacing: .18em; color: var(--ink); }
+  .logo:hover { text-decoration: none; }
+  .nav .links { display: flex; gap: 20px; }
+  .nav .links a { color: var(--dim); font-size: .92rem; }
+  .nav .links a:hover { color: var(--ink); text-decoration: none; }
+  @media (max-width: 640px) { .nav .links { display: none; } }
+
+  /* ---------- hero + ขั้นตอน ---------- */
+  .hero { padding: 40px 0 6px; }
+  h1 { margin: 0; font-size: clamp(1.5rem, 3.4vw, 1.95rem); font-weight: 700; letter-spacing: -.01em; }
+  .sub { color: var(--dim); margin: 10px 0 0; font-size: 1.02rem; max-width: 72ch; }
+  .run { display: flex; gap: 30px; margin-top: 24px; flex-wrap: wrap; }
+  .rs { display: flex; gap: 11px; align-items: flex-start; color: var(--dim); font-size: .92rem;
+        flex: 0 1 300px; }
+  .rs b { flex: 0 0 24px; height: 24px; border: 1px solid var(--line); border-radius: 50%;
+          color: var(--ink); font-size: .82rem; font-weight: 600;
+          display: flex; align-items: center; justify-content: center; }
+  .run-note { color: var(--dim); font-size: .85rem; margin: 16px 0 0; }
+
+  /* ---------- รายการเฟิร์มแวร์: แถวละตัว (ผู้ใช้เลือกแบบ A 2026-12-14) ---------- */
+  .panels { margin-top: 28px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); overflow: hidden; }
+  .panel { display: grid; align-items: start; column-gap: 26px; row-gap: 6px; padding: 18px 22px;
+           grid-template-columns: minmax(180px, 220px) minmax(0, 1fr) 168px 220px;
+           grid-template-areas: "name desc btn links" "meta note btn links";
+           border-bottom: 1px solid var(--line); min-width: 0; }
+  .panel:last-child { border-bottom: 0; }
+  .panel.vario  { --pc: var(--c-vario); }
+  .panel.lap    { --pc: var(--c-lap); }
+  .panel.boat   { --pc: var(--c-boat); }
+  .panel.cnc    { --pc: var(--c-cnc); }
+  .panel.rotary { --pc: var(--c-rotary); }
+  .panel.hud    { --pc: var(--c-hud); }
+  .panel.chk    { --pc: var(--c-chk); }
+  .panel.lipo   { --pc: var(--c-lipo); }
+  .panel.hour   { --pc: var(--c-hour); }
+  .panel:hover, .panel:focus-within { background: #1a2029; }
+  .pname { grid-area: name; display: flex; align-items: center; gap: 10px; }
+  .pname svg { flex: 0 0 26px; stroke: var(--pc); stroke-linecap: round; }
+  .pname h2 { font-size: 1rem; font-weight: 700; color: var(--pc); margin: 0; letter-spacing: .02em; }
+  .pdesc { grid-area: desc; font-size: .92rem; color: var(--ink); margin: 0; }
+  .inst {
+    font: inherit; font-size: .95rem; font-weight: 700;
+    width: 100%; padding: 11px 10px; cursor: pointer; border-radius: 6px;
+    background: var(--pc); color: #0d1117; border: 0;
+  }
+  .inst:hover, .inst:focus-visible { filter: brightness(1.12); }
+  .inst svg { vertical-align: -1px; margin-left: 4px; }
+  esp-web-install-button { width: 100%; display: block; }
+  .panel > esp-web-install-button, .panel > .lockwrap { grid-area: btn; align-self: center; }
+  .meta { grid-area: meta; display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0;
+          font-size: .78rem; color: var(--dim); font-family: Consolas, monospace; font-variant-numeric: tabular-nums; }
+  .meta b { color: var(--ink); font-weight: 400; }
+  .pnote { grid-area: note; color: var(--dim); font-size: .8rem; margin: 0; }
+
+  @media (max-width: 1000px) {
+    .panel { grid-template-columns: minmax(0, 1fr) 168px;
+             grid-template-areas: "name btn" "desc btn" "meta meta" "note note" "links links"; }
+    .plinks { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 4px; }
+    .plinks .doclink { width: auto; }
+  }
+  @media (max-width: 560px) {
+    .panel { grid-template-columns: minmax(0, 1fr); padding: 16px;
+             grid-template-areas: "name" "desc" "btn" "meta" "note" "links"; }
+    .plinks { display: block; }
+    .plinks .doclink { width: 100%; }
+  }
+
+  /* ---------- คู่มือ (dialog) / ตาราง ---------- */
+  .plinks { grid-area: links; align-self: center; }
+  .doclink { display: block; width: 100%; text-align: left; background: none; border: 0;
+             padding: 3px 0;
+             cursor: pointer; font: inherit; font-size: .85rem; font-weight: 600; color: var(--link);
+             overflow-wrap: anywhere; }
+  .doclink::before { content: ''; display: inline-block; width: 8px; height: 9px; margin-right: 8px;
+    background: var(--dim2);
+    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 10'><path d='M1.5 1.5 L6.5 5 L1.5 8.5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/contain no-repeat;
+    mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 10'><path d='M1.5 1.5 L6.5 5 L1.5 8.5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/contain no-repeat; }
+  .doclink:hover { color: var(--ink); }
+  .docdlg { background: var(--card); color: var(--ink); border: 1px solid var(--line);
+            border-radius: 10px; padding: 22px 26px; width: min(680px, calc(100vw - 32px)); max-height: 82vh;
+            overflow-y: auto; overflow-wrap: anywhere; box-shadow: 0 16px 48px rgba(0, 0, 0, .5); }
+  .docdlg::backdrop { background: rgba(8, 10, 14, .7); }
+  .dochead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+             border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 12px; }
+  .dochead h3 { margin: 0; font-size: 1.15rem; font-weight: 700; letter-spacing: 0; color: var(--ink); }
+  .docdlg p, .docdlg li { font-size: .92rem; line-height: 1.75; }
+  .docx { background: none; border: 1px solid var(--line); border-radius: 6px; color: var(--dim); font: inherit;
+          font-size: .8rem; padding: 4px 10px; cursor: pointer; flex-shrink: 0; }
+  .docx::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 6px;
+    background: var(--dim);
+    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><path d='M1.5 1.5 l7 7 M8.5 1.5 l-7 7' stroke='black' stroke-width='1.8' stroke-linecap='round'/></svg>") center/contain no-repeat;
+    mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><path d='M1.5 1.5 l7 7 M8.5 1.5 l-7 7' stroke='black' stroke-width='1.8' stroke-linecap='round'/></svg>") center/contain no-repeat; }
+  .docx:hover { border-color: var(--dim); color: var(--ink); }
+  .docx:hover::before { background: var(--ink); }
+  .warn::before { content: ''; display: inline-block; width: 14px; height: 13px; margin-right: 7px; vertical-align: -2px;
+    background: var(--c-boat);
+    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 13'><path d='M7 1.5 L13 11.5 H1 Z' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'/><path d='M7 5v3' stroke='black' stroke-width='1.6'/><circle cx='7' cy='10' r='.9' fill='black'/></svg>") center/contain no-repeat;
+    mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 13'><path d='M7 1.5 L13 11.5 H1 Z' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'/><path d='M7 5v3' stroke='black' stroke-width='1.6'/><circle cx='7' cy='10' r='.9' fill='black'/></svg>") center/contain no-repeat; }
+  .pin { border-collapse: collapse; margin-top: 10px; width: 100%; }
+  .pin td, .pin th { border: 1px solid var(--line); padding: 6px 9px; font-size: .82rem; }
+  .pin th { color: var(--dim); text-align: left; font-weight: 600; background: var(--well); }
+  .pin td:last-child { font-family: Consolas, monospace; font-size: .8rem; }
+  .muted { color: var(--dim); font-size: .85rem; }
+  ol { padding-left: 22px; } ol li { margin: 7px 0; }
+
+  /* ---------- sections ---------- */
+  section { margin-top: 64px; }
+  .frame p, .frame li { max-width: 70ch; }
+  .shead { display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+  .shead h2 { font-size: 1.2rem; letter-spacing: 0; margin: 0; font-weight: 700; }
+  .shead .thai { color: var(--dim); font-size: .85rem; margin-left: auto; }
+  .frame { border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 20px; margin-top: 18px; }
+
+  /* ---------- shop ---------- */
+  .shop { width: 100%; border-collapse: collapse; margin-top: 18px; }
+  .shop th { text-align: left; color: var(--dim); font-size: .8rem; padding: 8px 6px; border-bottom: 1px solid var(--dim2); }
+  .shop td { padding: 11px 6px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: .9rem; }
+  .shop a { color: var(--link); font-size: .85rem; font-weight: 600; white-space: nowrap; }
+  .use { display: inline-block; font-family: Consolas, monospace; font-size: .72rem; letter-spacing: .03em;
+         border: 1px solid; border-radius: 4px; padding: 2px 6px; margin: 1px 2px 1px 0; white-space: nowrap; }
+  .u-vario { color: var(--c-vario); } .u-lap { color: var(--c-lap); } .u-boat { color: var(--c-boat); }
+  .u-cnc { color: var(--c-cnc); } .u-rotary { color: var(--c-rotary); } .u-hud { color: var(--c-hud); } .u-chk { color: var(--c-chk); } .u-lipo { color: var(--c-lipo); } .u-hour { color: var(--c-hour); }
+  .tablewrap { overflow-x: auto; }
+  .support { margin: 18px 0 0; padding: 22px 26px; background: rgba(255,140,0,.12); border: 1px solid rgba(255,140,0,.55); border-radius: 10px; }
+  .support strong { display: block; font-size: 1.6rem; line-height: 1.35; color: #ff8c00; }
+  .support ul { margin: 12px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 1.05rem; color: var(--ink); }
+  .support li::before { content: "✓ "; color: #ff8c00; font-weight: 700; }
+
+  /* ---------- ปุ่มติดตั้งที่ต้องใช้รหัส (Variometer) ---------- */
+  .lockwrap { width: 100%; }
+  .lockwrap [hidden] { display: none; }   /* esp-web-install-button ตั้ง display:block ไว้ ทับ hidden */
+  .lockbtn svg { vertical-align: -1px; margin: 0 4px 0 0; }
+  .codeform label { display: block; font-size: .85rem; color: var(--dim); margin: 14px 0 6px; }
+  .coderow { display: flex; gap: 8px; }
+  .coderow input { flex: 1; min-width: 0; font: inherit; font-family: Consolas, monospace; font-size: 1rem;
+                   letter-spacing: .08em; text-transform: uppercase; color: var(--ink); background: var(--well);
+                   border: 1px solid var(--line); border-radius: 6px; padding: 9px 12px; }
+  .coderow input:focus-visible { border-color: var(--link); outline-offset: 1px; }
+  .codego { font: inherit; font-size: .92rem; font-weight: 700; padding: 9px 16px; border: 0; border-radius: 6px;
+            background: var(--c-vario); color: #0d1117; cursor: pointer; }
+  .codego:hover, .codego:focus-visible { filter: brightness(1.12); }
+  .reqsteps { margin: 4px 0 14px; } .reqsteps li { margin: 4px 0; }
+  .reqbox { margin-top: 12px; }
+  .reqbox textarea { width: 100%; font-family: Consolas, monospace; font-size: .75rem; color: var(--dim);
+                     background: var(--well); border: 1px solid var(--line); border-radius: 6px; padding: 8px; resize: vertical;
+                     overflow-wrap: anywhere; }
+  .copybtn::before { display: none; }
+  .codemsg { min-height: 1.4em; margin: 8px 0 0; font-size: .85rem; color: var(--c-cnc); }
+
+  /* ---------- footer ---------- */
+  footer { margin: 72px 0 0; border-top: 1px solid var(--line); padding: 22px 0 48px; text-align: center; }
+  footer p { color: var(--dim); font-size: .85rem; max-width: 620px; margin: 0 auto; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <nav class="nav" aria-label="เมนูหลัก">
+    <a class="logo" href="../" aria-label="KungRC หน้าแรก">KUNGRC</a>
+    <span class="links">
+      <a href="#pinout">ผังพิน</a>
+      <a href="#shop">อุปกรณ์</a>
+      <a href="#case">เคส 3D</a>
+    </span>
+  </nav>
+
+  <div class="hero">
+    <h1>ติดตั้งเฟิร์มแวร์ ESP32 CYD ผ่านเบราว์เซอร์</h1>
+    <p class="sub">เฟิร์มแวร์พร้อมใช้ 9 ตัวสำหรับบอร์ดจอสัมผัส ESP32-2432S028R —
+      ติดตั้งผ่านสาย USB ได้ทันที ไม่ต้องลงโปรแกรม รองรับ Chrome และ Edge</p>
+    <div class="run" aria-label="ขั้นตอนการติดตั้ง 3 ขั้น">
+      <span class="rs"><b>1</b><span>เสียบบอร์ดกับคอมด้วยสาย USB แบบส่งข้อมูลได้</span></span>
+      <span class="rs"><b>2</b><span>เลือกเฟิร์มแวร์ที่ต้องการจากรายการข้างล่าง</span></span>
+      <span class="rs"><b>3</b><span>กดติดตั้ง → เลือกพอร์ต → รอจนเสร็จ</span></span>
+    </div>
+    <p class="run-note">ต่อไม่ติด: กดปุ่ม <code>BOOT</code> บนบอร์ดค้างไว้ตอนกดติดตั้ง ·
+      ไม่เห็นพอร์ตเลย: ลงไดรเวอร์ก่อน —
+      <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html" target="_blank">CH340 สำหรับ Windows</a> ·
+      <a href="https://www.wch-ic.com/downloads/CH34XSER_MAC_ZIP.html" target="_blank">macOS</a> (Linux มีในตัว)</p>
+  </div>
+</header>
+
+<div class="panels">
+
+  <!-- VARIOMETER -->
+  <div class="panel vario" id="vario">
+    <div class="pname">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="square">
+        <path d="M3 8 Q12 2 21 8"/><path d="M5 8.6 L11 17 M19 8.6 L13 17"/><circle cx="12" cy="19" r="1.6"/>
+      </svg>
+      <h2>VARIOMETER</h2>
+    </div>
+    <p class="pdesc">เครื่องวัดอัตราไต่ระดับ (วาริโอ) สำหรับร่มร่อน / พารามอเตอร์</p>
+    <div class="lockwrap">
+      <button type="button" class="inst lockbtn" id="varioLockBtn"><svg aria-hidden="true" width="11" height="12" viewBox="0 0 11 12"><rect x="1.2" y="5.2" width="8.6" height="6" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.2 5.2 V3.6 a2.3 2.3 0 0 1 4.6 0 V5.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg> ติดตั้ง (ใช้รหัส)</button>
+      <esp-web-install-button id="varioBtn" manifest="../manifest_vario.json" hidden>
+        <button slot="activate" class="inst">ติดตั้ง <svg aria-hidden="true" width="9" height="10" viewBox="0 0 8 10"><path d="M1.5 1.5 L6.5 5 L1.5 8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </esp-web-install-button>
+      <dialog class="docdlg" id="varioLockDlg" aria-labelledby="varioLockTitle">
+        <div class="dochead"><h3 id="varioLockTitle">รหัสติดตั้ง Variometer</h3><button class="docx" type="button">ปิด</button></div>
+        <ol class="reqsteps">
+          <li>กด <b>ขอรหัสทางอีเมล</b> ใส่ชื่อและเบอร์โทรในอีเมลแล้วกดส่ง</li>
+          <li>KungRC จะโทรกลับไปบอกรหัส 6 หลัก</li>
+          <li>ใส่รหัสในช่องข้างล่าง <b>ด้วยเครื่องและเบราว์เซอร์เดียวกับที่กดขอ</b></li>
+        </ol>
+        <button type="button" class="codego" id="varioReqBtn">ขอรหัสทางอีเมล</button>
+        <div class="reqbox" id="varioReqBox" hidden>
+          <p class="muted">อีเมลไม่เปิดขึ้นมา: คัดลอกข้อความนี้ส่งไปที่ <b>pitak.ttg@gmail.com</b> พร้อมชื่อและเบอร์โทร</p>
+          <textarea id="varioReqText" readonly rows="4"></textarea>
+          <button type="button" class="docx copybtn" id="varioReqCopy">คัดลอก</button>
+        </div>
+        <form class="codeform" id="varioCodeForm">
+          <label for="varioCode">รหัส 6 หลักที่ได้ทางโทรศัพท์</label>
+          <div class="coderow">
+            <input id="varioCode" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" maxlength="6">
+            <button type="submit" class="codego">ปลดล็อก</button>
+          </div>
+          <p class="codemsg" id="varioCodeMsg" role="status"></p>
+        </form>
+      </dialog>
+    </div>
+    <div class="meta">
+      <span><b id="varioVer">v…</b></span>
+      <span id="varioDate">อัปเดตล่าสุด: …</span>
+    </div>
+    <p class="pnote">เซ็นเซอร์: BMP280+AHT20 ที่ CN1 · GPS ที่ P3 · ไม่มีเซ็นเซอร์ = โหมด DEMO อัตโนมัติ</p>
+    <div class="plinks">
+    <button class="doclink" type="button">ความสามารถ (Variometer)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>ความสามารถ (Variometer)</h3><button class="docx" type="button">ปิด</button></div>
+      <p>Buddy Link · XCTrack (BLE) · พยากรณ์ฝน · Thermal Assistant · บันทึกเที่ยวบิน GPX/KML · OTA</p>
+    </dialog>
+    <button class="doclink" type="button">การต่อสาย (Variometer)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>การต่อสาย (Variometer)</h3><button class="docx" type="button">ปิด</button></div>
+      <table class="pin">
+        <tr><th>อุปกรณ์</th><th>สายอุปกรณ์</th><th>ต่อที่บอร์ด</th></tr>
+        <tr><td rowspan="4">AHT20+BMP280<br>(คอนเนกเตอร์ CN1)</td>
+            <td>VCC</td><td>3.3V</td></tr>
+        <tr><td>GND</td><td>GND</td></tr>
+        <tr><td>SDA</td><td>IO27</td></tr>
+        <tr><td>SCL</td><td>IO22</td></tr>
+        <tr><td rowspan="3">GPS ATGM336H<br>(คอนเนกเตอร์ P3)</td>
+            <td>TX</td><td>IO35</td></tr>
+        <tr><td>GND</td><td>GND</td></tr>
+        <tr><td>VCC</td><td>3.3V (แยกสายจาก CN1)</td></tr>
+        <tr><td>ลำโพง 4Ω</td><td>+ / −</td><td>ช่อง SPEAK (IO26 / GND)</td></tr>
+      </table>
+      <p class="muted warn">ห้ามใช้ IO21 บน P3 (เป็น backlight จอ) · สาย Grove ของเซ็นเซอร์อาจเรียงขาไม่ตรง CN1 — ไล่สายเทียบซิลค์ก่อนเสียบ</p>
+    </dialog>
+    <button class="doclink" type="button">วิธีใช้งาน (Variometer)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>วิธีใช้งาน (Variometer)</h3><button class="docx" type="button">ปิด</button></div>
+      <p><b>เริ่มครั้งแรก:</b></p>
+      <ol>
+        <li>เปิดเครื่อง → หน้า Settings → <b>CALIBRATE</b> แตะ 4 มุมตามจุดที่ขึ้น (ทำครั้งเดียว)</li>
+        <li>ตั้ง <b>ชื่อนักบิน</b> (โชว์หน้าบูต By ...) และ <b>WiFi</b> บ้าน → กด CHECK UPDATE รับเฟิร์มแวร์ล่าสุด</li>
+        <li>ไม่มีเซ็นเซอร์ = โหมด DEMO อัตโนมัติ · มีเซ็นเซอร์แล้วกดปุ่ม <b>DATA</b> สลับเป็นข้อมูลจริง</li>
+      </ol>
+      <p><b>ใช้งานประจำ:</b> ปุ่ม <b>&lt; / &gt;</b> เปลี่ยนหน้า — Vario (เข็ม+เสียงไต่/จม, ปรับระดับเสียงได้),
+        Thermal (ลูกศรกลับ thermal 5 ลูกล่าสุด), Altitude (ตั้งเตือนความสูง MAX/MIN), GPS,
+        <b>Back to Takeoff</b> (ลูกศรชี้กลับจุดปล่อยตัว),
+        <b>Buddy</b> (เปิดสองเครื่องเห็นตำแหน่ง+THERMAL ของเพื่อนเอง), Weather (แนวโน้มฝน),
+        Logger (บันทึกเที่ยวบินลง SD — เลือก AUTO/MANUAL ทั้งเริ่มและหยุด แปลงเป็น GPX/KML ได้),
+        Settings (<b>BLE</b> ส่งค่าเข้า XCTrack แบบ LK8EX1 — เปิดแล้วรีสตาร์ท, BL ปรับแสงจอ)</p>
+      <p class="muted">Buddy กับ BLE ใช้พร้อมกันไม่ได้ (เครื่องสลับให้เอง) · เสียง vario ปิดได้ที่ปุ่ม VOL</p>
+    </dialog>
+    </div>
+  </div>
+
+  <!-- LAP TIMER -->
+  <div class="panel lap" id="lap">
+    <div class="pname">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="square">
+        <path d="M6 21 V3 H19 L16 7.5 L19 12 H6"/>
+      </svg>
+      <h2>GPS LAP TIMER</h2>
+    </div>
+    <p class="pdesc">จับเวลาต่อรอบในสนามด้วยประตู GPS ไม่ต้องวางเซ็นเซอร์ข้างแทร็ก</p>
+    <esp-web-install-button id="lapBtn" manifest="../manifest_laptimer.json">
+      <button slot="activate" class="inst">ติดตั้ง <svg aria-hidden="true" width="9" height="10" viewBox="0 0 8 10"><path d="M1.5 1.5 L6.5 5 L1.5 8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </esp-web-install-button>
+    <div class="meta">
+      <span><b id="lapVer">v…</b></span>
+      <span id="lapDate">อัปเดตล่าสุด: …</span>
+    </div>
+    <p class="pnote">GPS ที่ P3 (TX→IO35) · ต่อ IO22→GPS RX เพิ่มเพื่อโหมด 10Hz · ไม่มี GPS = โหมด DEMO</p>
+    <div class="plinks">
+    <button class="doclink" type="button">ความสามารถ (Lap Timer)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>ความสามารถ (Lap Timer)</h3><button class="docx" type="button">ปิด</button></div>
+      <p>Live Delta · Race Mode · Sector times · แผนที่ไลน์ · แข่งกัน 2 บอร์ด (Rivals) · Web Dashboard · OTA</p>
+    </dialog>
+    <button class="doclink" type="button">การต่อสาย (Lap Timer)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>การต่อสาย (Lap Timer)</h3><button class="docx" type="button">ปิด</button></div>
+      <table class="pin">
+        <tr><th>อุปกรณ์</th><th>สายอุปกรณ์</th><th>ต่อที่บอร์ด</th></tr>
+        <tr><td rowspan="4">GPS ATGM336H<br>(คอนเนกเตอร์ P3)</td>
+            <td>TX</td><td>IO35</td></tr>
+        <tr><td>RX</td><td>IO22 <span class="muted">(ไม่บังคับ — ต่อแล้วได้โหมด 10Hz แม่นขึ้น ~10 เท่า)</span></td></tr>
+        <tr><td>GND</td><td>GND</td></tr>
+        <tr><td>VCC</td><td>3.3V</td></tr>
+        <tr><td>ลำโพง 4Ω</td><td>+ / −</td><td>ช่อง SPEAK (IO26 / GND)</td></tr>
+      </table>
+      <p class="muted warn">ห้ามใช้ IO21 บน P3 (backlight จอ) · ไม่ต่อ GPS = เครื่องเข้าโหมด DEMO ให้ทดลองเล่นได้</p>
+    </dialog>
+    <button class="doclink" type="button">วิธีใช้งาน (Lap Timer)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>วิธีใช้งาน (Lap Timer)</h3><button class="docx" type="button">ปิด</button></div>
+      <p><b>เริ่มครั้งแรก:</b></p>
+      <ol>
+        <li>หน้า Settings (กลุ่ม SETUP) → ตั้ง <b>WiFi + ชื่อนักขับ</b> → CHECK UPDATE</li>
+        <li>หน้า Course → เลือกช่องสนาม 1-3 → ไปจอดที่<b>ทุ่นซ้าย</b>ของประตู กด SAVE L →
+          ไป<b>ทุ่นขวา</b> กด SAVE R (ประตูเป็นเส้น 2 จุด ต้องลอดกลาง — กันตัดทุ่น)</li>
+        <li><b>GATE 1 = จุด Start/Finish</b> · ตั้งได้สูงสุด 8 ประตู = sector times อัตโนมัติ</li>
+      </ol>
+      <p><b>ใช้งานประจำ:</b> หน้าแบ่ง 3 กลุ่มตามสีหัวจอ — <b style="color:var(--c-cnc)">RACE</b>: Lap (เวลาสด + Live Delta เทียบรอบดีสุด),
+        Sectors, Speed, Map (เส้นทางวิ่ง) · <b style="color:var(--c-boat)">RESULT</b>: History (10 รอบล่าสุด เก็บถาวร), Rivals
+        (2 เครื่องแข่งกันผ่านคลื่นวิทยุ เห็นเวลากันสด) · <b style="color:var(--c-lap)">SETUP</b>: Course, GPS, Settings
+        (ตั้ง<b>จำนวนรอบแข่ง</b> — ครบแล้วสรุปให้เอง)</p>
+      <p class="muted">Web Dashboard: เปิด AP แล้วมือถือต่อ WiFi "LapTimer-ชื่อ" ดูเวลาสดบนเบราว์เซอร์ ·
+        ต่อสาย IO22→GPS RX จะได้ GPS 10Hz จับเวลาแม่นขึ้น ~10 เท่า · ใส่ SD = บันทึกทุกรอบเป็นไฟล์</p>
+    </dialog>
+    </div>
+  </div>
+
+  <!-- AUTOPILOT -->
+  <div class="panel boat" id="boat">
+    <div class="pname">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="square">
+        <path d="M3 14 H21 L17 19 H7 Z"/><path d="M12 14 V4 L17 11"/><path d="M2 21.5 Q6 19.5 9 21.5 T16 21.5 T22 21.5"/>
+      </svg>
+      <h2>AUTOPILOT</h2>
+    </div>
+    <p class="pdesc">ระบบนำร่อง GPS สำหรับเรือตกปลา / รถ / รถตัดหญ้า</p>
+    <esp-web-install-button id="boatBtn" manifest="../manifest_boat.json">
+      <button slot="activate" class="inst">ติดตั้ง <svg aria-hidden="true" width="9" height="10" viewBox="0 0 8 10"><path d="M1.5 1.5 L6.5 5 L1.5 8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </esp-web-install-button>
+    <div class="meta">
+      <span><b id="boatVer">v…</b></span>
+      <span id="boatDate">อัปเดตล่าสุด: …</span>
+    </div>
+    <p class="pnote">รับวิทยุ SBUS หรือ CRSF/ELRS · ขับ Servo/ESC ผ่าน PCA9685 · ไม่มี GPS = โหมด DEMO จำลองเรือ</p>
+    <div class="plinks">
+    <button class="doclink" type="button">ความสามารถ (Autopilot)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>ความสามารถ (Autopilot)</h3><button class="docx" type="button">ปิด</button></div>
+      <p>GOTO · MISSION ปล่อยเหยื่อ · FIELD วิ่งแถวตัดหญ้า · ANCHOR · RTH · PID + AUTO TUNE · Web Dashboard · Mission Planner จาก SD · ELRS/CRSF telemetry · OTA</p>
+    </dialog>
+    <button class="doclink" type="button">การต่อสาย (Autopilot)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>การต่อสาย (Autopilot)</h3><button class="docx" type="button">ปิด</button></div>
+      <table class="pin">
+        <tr><th>อุปกรณ์</th><th>สายอุปกรณ์</th><th>ต่อที่บอร์ด</th></tr>
+        <tr><td rowspan="4">PCA9685 (ขับ Servo/ESC)<br>+ เข็มทิศ GY-87 หรือ QMC5883L<br>(I²C ร่วมกันที่ CN1)</td>
+            <td>VCC</td><td>3.3V</td></tr>
+        <tr><td>GND</td><td>GND</td></tr>
+        <tr><td>SDA</td><td>IO27</td></tr>
+        <tr><td>SCL</td><td>IO22</td></tr>
+        <tr><td>PCA9685 V+ (ไฟ servo)</td><td>V+</td><td>BEC 5V (ห้ามใช้ไฟบอร์ด!)</td></tr>
+        <tr><td rowspan="2">GPS ATGM336H<br>(คอนเนกเตอร์ P3)</td>
+            <td>TX</td><td>IO35</td></tr>
+        <tr><td>VCC / GND</td><td>3.3V / GND</td></tr>
+        <tr><td>รีซีฟเวอร์ SBUS</td><td>SBUS out</td><td>IO3 (P1-RX) · ไฟจาก BEC 5V</td></tr>
+        <tr><td rowspan="2">รีซีฟเวอร์ ELRS/CRSF</td><td>TX</td><td>IO3 (P1-RX)</td></tr>
+        <tr><td>RX</td><td>IO1 (P1-TX) — ได้ telemetry ขึ้นจอวิทยุ</td></tr>
+        <tr><td>Servo เปิดกระบะเหยื่อ</td><td>สัญญาณ</td><td>PCA9685 CH2</td></tr>
+        <tr><td>ลำโพง 4Ω</td><td>+ / −</td><td>ช่อง SPEAK (IO26 / GND)</td></tr>
+      </table>
+      <p class="muted warn">IO1/IO3 ใช้กับวิทยุ — ห้ามเปิด Serial Monitor ระหว่างใช้งานจริง ·
+        โหมด SINGLE: PCA CH0 = หางเสือ, CH1 = ESC · โหมด DUAL: CH0/CH1 = มอเตอร์ซ้าย/ขวา ·
+        GY-87 เสียบแล้วตรวจพบเอง (รองรับทั้ง HMC5883L และ QMC5883L)</p>
+    </dialog>
+    <button class="doclink" type="button">วิธีใช้งาน (Autopilot)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>วิธีใช้งาน (Autopilot)</h3><button class="docx" type="button">ปิด</button></div>
+      <p><b>เริ่มครั้งแรก:</b></p>
+      <ol>
+        <li>หน้า Vehicle (หน้าสุดท้าย) → เลือก <b>PLATFORM</b> BOAT/CAR/MOWER และ <b>DRIVE</b>
+          (SERVO+ESC หรือ 2 มอเตอร์) — โหมดที่ใช้ได้จะกรองตามแพลตฟอร์มเอง</li>
+        <li>หน้า Sensors → <b>CAL COMPASS</b> หมุนตัวเรือ/รถช้า ๆ เป็นวงกลม 20 วิ →
+          หันหัวไปทิศเหนือจริงแล้วกด <b>ALIGN BOW</b></li>
+        <li>หน้า RC Monitor → เลือก <b>RC:SBUS/CRSF</b> ตามวิทยุ (รีซีฟเวอร์ ELRS ให้ใช้ CRSF), <b>3POS/6POS</b> ของสวิตช์โหมด
+          (6POS = หมุน knob เลือกครบทุกโหมด ค้าง 3 วิยืนยัน), <b>FS:</b> เลือกท่าตอนสัญญาณขาด (RTH/ANCHOR/STOP/CONT)</li>
+        <li>ก่อนออกทุกครั้ง: รอ GPS ติด แล้วกดปุ่ม <b>HOME</b> (แถบล่าง) ตั้งจุดกลับบ้าน — สีฟ้า = ตั้งแล้ว</li>
+      </ol>
+      <p><b>โหมดขับ (ปุ่ม MODE หรือสวิตช์โหมด — SBUS ใช้ CH5, ELRS/CRSF ใช้ CH6):</b> MANUAL บังคับเอง · <b>GOTO</b> วิ่งไปจุดที่เลือกแล้วหยุดรอ ·
+        <b>MISSION</b> ไล่ทุกจุดตามลำดับ จุดที่ติ๊ก DROP เปิดกระบะเหยื่อ 3 วิ เสร็จกลับบ้านเอง ·
+        <b>FIELD</b> (ตัดหญ้า) SPOT1-4 = สี่มุมแปลง วิ่งซิกแซกเต็มแปลงตามหน้ากว้าง SWATH ·
+        CIRCLE วนรอบจุด · ANCHOR ล็อกตำแหน่งสู้ลม/กระแสน้ำ · RTH กลับบ้าน</p>
+      <p><b>จุดตกปลา:</b> หน้า Spots — ถึงหมายแล้วกด <b>SAVE</b> เก็บพิกัด, แตะชื่อ = เลือกเป้า GOTO, ปุ่ม DROP = จุดปล่อยเหยื่อ ·
+        <b>PID:</b> Settings → <b>AUTO TUNE</b> ในที่โล่งน้ำนิ่ง (นับถอยหลัง 10 วิ เรือจะแกว่งเองแล้วคำนวณค่าให้) หรือ TUNE PID แก้มือ</p>
+      <p class="muted"><b>Web Dashboard:</b> Settings → WEB DASHBOARD → มือถือต่อ WiFi "KungRC-AUTOPILOT"
+        (รหัส 12345678) เปิด 192.168.4.1 = แผนที่สด + สั่งโหมด/เลือกจุด/ตั้ง HOME จากมือถือ ·
+        <b>SD Card:</b> บันทึกเที่ยว (trip) อัตโนมัติ, คลังหมายไม่จำกัด spots.csv, แผนภารกิจ mission.csv
+        (บรรทัดละ lat,lon,GO/DROP/HOLD,วินาที), สำรอง config · ELRS ได้ telemetry ขึ้นจอวิทยุ</p>
+      <p class="muted warn"><b>ELRS (v2.4.0 ขึ้นไป):</b> CH5 คือ Arm ของ ELRS: DISARM แล้วมอเตอร์ดับในโหมด MANUAL (สัญญาณหายยังทำ failsafe ตามที่ตั้ง) ·
+        ย้ายสวิตช์โหมดบนวิทยุไป CH6 · หน้า RC บอก LQ และบี๊บเตือนเมื่อ LQ ต่ำกว่า 30% · ตรวจสายและช่องก่อนลงเรือด้วย ELRS Checker</p>
+    </dialog>
+    </div>
+  </div>
+
+  <!-- CNC PENDANT -->
+  <div class="panel cnc" id="cnc">
+    <div class="pname">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="square">
+        <path d="M8 3 H16 V8 L12 13 L8 8 Z"/><path d="M12 13 V18"/><path d="M5 21 H19 M12 18 L10 21 M12 18 L14 21"/>
+      </svg>
+      <h2>CNC PENDANT</h2>
+    </div>
+    <p class="pdesc">จอสั่งงานเครื่อง CNC GRBL (3018 ฯลฯ) แบบไม่ต้องใช้คอม</p>
+    <esp-web-install-button id="cncBtn" manifest="../manifest_cnc.json">
+      <button slot="activate" class="inst">ติดตั้ง <svg aria-hidden="true" width="9" height="10" viewBox="0 0 8 10"><path d="M1.5 1.5 L6.5 5 L1.5 8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </esp-web-install-button>
+    <div class="meta">
+      <span><b id="cncVer">v…</b></span>
+      <span id="cncDate">อัปเดตล่าสุด: …</span>
+    </div>
+    <p class="pnote">ไม่ต่อเครื่อง CNC = โหมด DEMO จำลอง GRBL ให้ลองเล่นได้ทันที</p>
+    <div class="plinks">
+    <button class="doclink" type="button">ความสามารถ (CNC Pendant)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>ความสามารถ (CNC Pendant)</h3><button class="docx" type="button">ปิด</button></div>
+      <p>DRO ตำแหน่งสด · Jog ทัชสกรีน · Z-Probe ตั้งศูนย์อัตโนมัติ · SET/GO HOME · กัดงานจากไฟล์บนการ์ด SD · อัปโหลด G-code ผ่าน WiFi · สรุปเวลาจบงาน · HOLD/RESUME · Feed override · OTA</p>
+    </dialog>
+    <button class="doclink" type="button">การต่อสาย (CNC Pendant)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>การต่อสาย (CNC Pendant)</h3><button class="docx" type="button">ปิด</button></div>
+      <table class="pin">
+        <tr><th>ฝั่งบอร์ด GRBL (พอร์ต offline)</th><th>ต่อที่ CYD (P1)</th></tr>
+        <tr><td>RX</td><td>IO1 (P1-TX)</td></tr>
+        <tr><td>TX</td><td>IO3 (P1-RX) <b>ผ่านตัวแบ่งแรงดัน R1k/R2k</b> (GRBL เป็นลอจิก 5V)
+          — หรือใช้โมดูล <b>NA077</b> เรียบร้อยกว่า (ดูตารางอุปกรณ์ด้านล่าง)</td></tr>
+        <tr><td>GND</td><td>GND</td></tr>
+        <tr><td>5V</td><td>VIN (เลี้ยงจอจากบอร์ด CNC ได้เลย)</td></tr>
+      </table>
+      <p class="muted warn">ใช้พอร์ต offline controller ของบอร์ด GRBL — ต้องถอดสาย USB คอมออกจากเครื่อง CNC ก่อน ·
+        115200 baud · ตอนเปิดจอ GRBL อาจได้ข้อความขยะจาก boot ROM ของ ESP32 สั้น ๆ ไม่มีผลอะไร</p>
+    </dialog>
+    <button class="doclink" type="button">วิธีใช้งาน (CNC Pendant)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>วิธีใช้งาน (CNC Pendant)</h3><button class="docx" type="button">ปิด</button></div>
+      <p><b>เริ่มครั้งแรก:</b> Settings → WIFI SETUP + CHECK UPDATE · จอสีเพี้ยน → หน้า Display กด COLORS ·
+        ส่งไฟล์เข้าการ์ด: หน้า <b>Upload</b> → START WIFI UPLOAD → คอม/มือถือต่อ WiFi <b>KungRC-CNC</b>
+        (รหัส 12345678) → เปิด <b>http://192.168.4.1</b> (หรือถอดการ์ดไป copy บนคอมก็ได้)</p>
+      <p><b>5 ขั้นตอนเริ่มงาน (ครั้งแรกของวัน)</b> — เรียงตามปุ่มหน้า Tools จากบนลงล่าง:</p>
+      <ol>
+        <li><b>SET HOME</b> — เปิดเครื่อง, Jog หัวไปจุดจอดที่ชอบ (มุมหลัง ยกสูง) →
+          หน้า Tools กด <b>1. SET HOME</b> จำเป็นจุดกลับบ้านถาวร (ทำครั้งเดียวพอ)</li>
+        <li><b>Jog + ZERO</b> — จับชิ้นงาน ใส่ดอก → หน้า Jog เลื่อนปลายดอกไปจ่อ
+          <b>จุด origin ที่ตั้งไว้ใน Fusion/CAM</b> (มุมหรือกลางชิ้นงาน — ต้องจุดเดียวกันเป๊ะ,
+          ใกล้แล้วลด STEP เหลือ 0.1) → กด <b>ZERO</b></li>
+        <li><b>Z-PROBE</b> — วางแผ่น probe บนผิวงาน หนีบคลิปกับดอก → Tools กด
+          <b>3. Z-PROBE</b> → PROBE → หัวจิ้มหาผิวเองแล้วตั้ง Z0 (หักความหนาแผ่นตามค่า PLATE)
+          → <b>เก็บแผ่น+คลิปออก!</b> · ไม่มีแผ่น: ใช้วิธีกระดาษ ลด Z ทีละ 0.1 จนกระดาษฝืดแล้วค่อย ZERO</li>
+        <li><b>RAISE Z +15</b> — ยกหัวให้พ้นชิ้นงานก่อนเริ่ม</li>
+        <li><b>RUN</b> — หน้า Files แตะไฟล์ → <b>RUN</b> (ไฟล์เปิด spindle เอง) —
+          <b>นาทีแรกเฝ้าไว้</b> นิ้วเตรียมที่ปุ่มกลาง (HOLD) · กัดเสร็จขึ้นหน้า JOB DONE + เสียงเรียก
+          แล้วหัววิ่งกลับจุด SET HOME เอง</li>
+      </ol>
+      <p class="muted">ตั้ง Z ใหม่เมื่อ: เปลี่ยนดอก / เปลี่ยนชิ้นงาน (XY ไม่ต้องถ้างานไม่ขยับ) ·
+        DRO: HOLD พัก · UNLK ปลด ALARM · HOME กลับจุด SET HOME ·
+        Feed ±10% ระหว่างกัดที่ Settings · รอบ spindle S1000-12000 ที่ Tools ·
+        จอแปล error/ALARM เป็นข้อความให้เองที่หน้า DRO</p>
+    </dialog>
+    </div>
+  </div>
+
+  <!-- ROTARY INDEXER -->
+  <div class="panel rotary" id="rotary">
+    <div class="pname">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="square">
+        <circle cx="12" cy="12" r="8"/><path d="M12 4 V7 M20 12 H17 M12 20 V17 M4 12 H7"/><path d="M15 6 L18.5 4.5 L17 8"/>
+      </svg>
+      <h2>ROTARY INDEXER</h2>
+    </div>
+    <p class="pdesc">แท่นหมุนแบ่งองศาคุมสเต็ปมอเตอร์ — คู่เครื่อง CNC หรือถ่ายรูปสินค้า 360°</p>
+    <esp-web-install-button id="rotaryBtn" manifest="../manifest_rotary.json">
+      <button slot="activate" class="inst">ติดตั้ง <svg aria-hidden="true" width="9" height="10" viewBox="0 0 8 10"><path d="M1.5 1.5 L6.5 5 L1.5 8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </esp-web-install-button>
+    <div class="meta">
+      <span><b id="rotaryVer">v…</b></span>
+      <span id="rotaryDate">อัปเดตล่าสุด: …</span>
+    </div>
+    <p class="pnote">ยังไม่ต่อมอเตอร์ก็ลอง UI ได้ทันที (สั่งหมุนลอย ๆ ไม่มีผลอะไร)</p>
+    <div class="plinks">
+    <button class="doclink" type="button">ความสามารถ (Rotary Indexer)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>ความสามารถ (Rotary Indexer)</h3><button class="docx" type="button">ปิด</button></div>
+      <p>หมุนไปองศาที่ต้องการ · แบ่งวงเป็น N ช่อง กดไปช่องถัดไปทีละปุ่ม · สเต็ปสัมบูรณ์ไม่มีเศษองศาสะสม · ramp ความเร็วกันหลุดสเต็ป · OTA</p>
+    </dialog>
+    <button class="doclink" type="button">การต่อสาย (Rotary Indexer)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>การต่อสาย (Rotary Indexer)</h3><button class="docx" type="button">ปิด</button></div>
+      <table class="pin">
+        <tr><th>ไดรเวอร์</th><th>ต่อกับ</th></tr>
+        <tr><td>STEP</td><td>CYD <b>IO27</b> (CN1)</td></tr>
+        <tr><td>DIR</td><td>CYD <b>IO22</b> (CN1)</td></tr>
+        <tr><td>EN</td><td><b>GND ถาวร</b> — ให้มอเตอร์ล็อกแท่นต้านแรงกัดตลอด</td></tr>
+        <tr><td>MS1/MS2/MS3</td><td>HIGH ทั้งสาม = microstep 1/16 (ตรงค่าเริ่มบนจอ)</td></tr>
+        <tr><td>VMOT + GND</td><td>ไฟมอเตอร์ 12V + <b>คาปาซิเตอร์ 100µF คร่อมใกล้ไดรเวอร์</b></td></tr>
+        <tr><td>VDD + GND</td><td>3.3V จาก CYD (ลอจิก) · GND ร่วมกันทุกฝั่ง</td></tr>
+        <tr><td>1A 1B 2A 2B</td><td>ขดลวด NEMA17 (ขดเดียวกันวัดได้ ~2-3Ω)</td></tr>
+      </table>
+      <p class="muted warn">ก่อนใช้จริงต้องปรับ Vref บนไดรเวอร์จำกัดกระแสตามสเปคมอเตอร์ ไม่งั้นร้อนจัด</p>
+    </dialog>
+    <button class="doclink" type="button">วิธีใช้งาน (Rotary Indexer)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>วิธีใช้งาน (Rotary Indexer)</h3><button class="docx" type="button">ปิด</button></div>
+      <ol>
+        <li><b>Settings</b> — ตั้งค่ามอเตอร์ครั้งแรก: STEPS/REV (NEMA17 = 200), microstep ตาม jumper,
+          GEAR อัตราทดเฟือง (ขับตรง = 1), SPEED องศา/วินาที · ทุกค่าใส่ผ่าน NUM PAD จำถาวร</li>
+        <li><b>Rotary</b> — jog ด้วยปุ่ม &lt; &gt; (STEP วน 0.1-90°) · หมุนถึงจุดอ้างอิงแล้วกด
+          <b>ZERO HERE</b> · <b>GO TO</b> พิมพ์องศาเป้าหมายตรง ๆ</li>
+        <li><b>Divide</b> — ตั้ง N ช่อง (เช่น เฟือง 12 ฟัน = 12) → กด <b>NEXT</b> ทีละช่อง
+          เดินหน้าทางเดียวตลอด (กัน backlash) ไม่มีเศษองศาสะสมกี่รอบก็ตาม</li>
+        <li>ปุ่มกลางแถบล่าง = <b>STOP ฉุกเฉิน</b> ระหว่างหมุน · จอสีเพี้ยน → หน้า Display กด COLORS</li>
+      </ol>
+    </dialog>
+    </div>
+  </div>
+
+
+  <!-- HUD NAV -->
+  <div class="panel hud" id="hud">
+    <div class="pname">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="square">
+        <path d="M3 16 Q12 11 21 16"/><path d="M3 16 V20 M21 16 V20"/>
+        <path d="M12 3 V9 M12 3 L9 6 M12 3 L15 6"/>
+      </svg>
+      <h2>HUD NAV</h2>
+    </div>
+    <p class="pdesc">จอนำทาง Google Maps สะท้อนกระจกหน้ารถ — ไอคอนเลี้ยว + ระยะถึงทางเลี้ยว</p>
+    <esp-web-install-button id="hudBtn" manifest="../manifest_hud.json">
+      <button slot="activate" class="inst">ติดตั้ง <svg aria-hidden="true" width="9" height="10" viewBox="0 0 8 10"><path d="M1.5 1.5 L6.5 5 L1.5 8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </esp-web-install-button>
+    <div class="meta">
+      <span><b id="hudVer">v…</b></span>
+      <span id="hudDate">อัปเดตล่าสุด: …</span>
+    </div>
+    <p class="pnote">บอร์ดเปล่า + สาย USB จากรถ ไม่ต่อเซ็นเซอร์ใด ๆ · เฉพาะ Android (iPhone ใช้ไม่ได้)</p>
+    <div class="plinks">
+    <button class="doclink" type="button">ความสามารถ (HUD NAV)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>ความสามารถ (HUD NAV)</h3><button class="docx" type="button">ปิด</button></div>
+      <p>รับจาก Google Maps ผ่านแอป <b>KungRC HUD Link</b> (BLE, เฉพาะ Android) · ลูกศรเลี้ยว + ระยะถึงทางเลี้ยว + ETA + นาฬิกา + แถบคำสั่งภาษาไทย ·
+        สีจอเลือกได้ เขียว/อำพัน/ขาว · โหมดจอตรงใช้กลางวัน · หมุนจอ 180° (ย้ายฝั่งสาย USB) · DEMO ลูกศร 13 แบบ ลองได้ไม่ต้องมีมือถือ · OTA</p>
+    </dialog>
+    <button class="doclink" type="button">การติดตั้ง + ตั้งค่ามือถือ (HUD NAV)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>การติดตั้ง + ตั้งค่ามือถือ (HUD NAV)</h3><button class="docx" type="button">ปิด</button></div>
+      <ol>
+        <li>แฟลชเฟิร์มแวร์ปุ่มบน → เปิดเครื่อง จอขึ้นโหมด DEMO ลูกศรวนให้เห็นหน้าตาเลย</li>
+        <li>มือถือ Android ติดตั้งแอป <b>KungRC HUD Link</b> (ยังไม่เปิดให้ดาวน์โหลดสาธารณะ)</li>
+        <li>ในแอป: กด <b>เปิดสิทธิ์อ่านการแจ้งเตือน</b> → กด <b>ค้นหาบอร์ด HUD</b> (อนุญาตบลูทูธ) →
+          แอปจำบอร์ดไว้ ต่อเองทุกครั้งที่บอร์ดเปิด</li>
+        <li>เปิดนำทางใน Google Maps แล้วพับ Maps ไปเบื้องหลังหรือปิดจอมือถือ →
+          ลูกศร ระยะ ETA และคำสั่งภาษาไทยขึ้นจอเอง (Maps ส่งข้อมูลเฉพาะตอนอยู่เบื้องหลัง)</li>
+        <li>วางจอนอนบนคอนโซลหงายขึ้น เปิด <b>MIRROR</b> ใน Settings (แตะจอหนึ่งครั้ง) →
+          ภาพสะท้อนบนกระจกอ่านถูกด้าน · กลางวันแดดจัดสลับเป็นโหมดจอตรงได้ ·
+          สาย USB อยู่ผิดฝั่งให้กด <b>ROTATE</b></li>
+      </ol>
+      <p class="muted">สีจอกด HUD: GREEN/AMBER/WHITE ใน Settings · แนะนำติดฟิล์ม HUD ใสบนกระจกช่วยให้ชัดขึ้นมาก ·
+        ระยะขึ้นเฉพาะช่วงใกล้ทางเลี้ยว (ไกลกว่านั้นจอขึ้น "--" ตามที่ Maps ส่งมา)</p>
+    </dialog>
+    </div>
+  </div>
+
+  <!-- ELRS CHECKER -->
+  <div class="panel chk" id="checker">
+    <div class="pname">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="square">
+        <path d="M4 13 H20 V21 H4 Z"/><path d="M8 13 V5"/><path d="M11.5 4 Q14 6.5 11.5 9 M14.5 2 Q19 6.5 14.5 11"/>
+        <path d="M9 17.5 L11 19 L15 15.5"/>
+      </svg>
+      <h2>ELRS CHECKER</h2>
+    </div>
+    <p class="pdesc">ตรวจช่องสัญญาณจากรีซีฟเวอร์ ExpressLRS ทุกช่อง เช็กไฟล์โมเดลบนโต๊ะก่อนลงเครื่องจริง</p>
+    <esp-web-install-button id="chkBtn" manifest="../manifest_checker.json">
+      <button slot="activate" class="inst">ติดตั้ง <svg aria-hidden="true" width="9" height="10" viewBox="0 0 8 10"><path d="M1.5 1.5 L6.5 5 L1.5 8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </esp-web-install-button>
+    <div class="meta">
+      <span><b id="chkVer">v…</b></span>
+      <span id="chkDate">อัปเดตล่าสุด: …</span>
+    </div>
+    <p class="pnote">บอร์ด + รีซีฟเวอร์ ELRS ต่อสาย 4 เส้น · ไม่ต้องมีโมเดล มอเตอร์ หรือใบพัด</p>
+    <div class="plinks">
+    <button class="doclink" type="button">ความสามารถ (ELRS Checker)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>ความสามารถ (ELRS Checker)</h3><button class="docx" type="button">ปิด</button></div>
+      <p>อ่าน CRSF จากรีซีฟเวอร์ ELRS โดยตรง · หน้า CH: 16 ช่องเป็นแถบ + ค่า µs + ขีดค่าต่ำสุด/สูงสุดที่เคยไปถึง (เช็ก end point) ·
+        CH5 บอกสถานะ ARM ของ ELRS เป็นสี · หน้า LINK: LQ, RSSI, SNR, เสาที่ใช้, กำลังส่ง, จำนวนเฟรมต่อวินาที, เฟรมเสีย ·
+        จับ FAILSAFE พร้อมเวลาที่หลุด · ส่งข้อความ <b>CHECKER</b> ขึ้นช่อง FM บนวิทยุ = ทาง telemetry ใช้ได้ · เสียงตอน ARM และ FAILSAFE ·
+        หมุนจอ 180° · OTA</p>
+      <p class="muted">ใช้คู่กับ <a href="https://wizard.kungrc.dev" target="_blank">Radiomaster Wizard</a>: ส่งออกไฟล์โมเดล ลงวิทยุ แล้วโยกทุกสวิตช์ดูว่าช่องขยับตรงจอสรุปของวิซาร์ด</p>
+    </dialog>
+    <button class="doclink" type="button">การต่อสาย (ELRS Checker)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>การต่อสาย (ELRS Checker)</h3><button class="docx" type="button">ปิด</button></div>
+      <table class="pin">
+        <tr><th>รีซีฟเวอร์ ELRS</th><th>ต่อที่บอร์ด (ขั้ว P1)</th></tr>
+        <tr><td>TX</td><td>IO3 (RX)</td></tr>
+        <tr><td>RX</td><td>IO1 (TX)</td></tr>
+        <tr><td>5V</td><td>5V</td></tr>
+        <tr><td>GND</td><td>GND</td></tr>
+      </table>
+      <p class="muted warn">รีซีฟเวอร์ต้องตั้งโปรโตคอลเป็น CRSF 420000 (ค่าเริ่มต้นของ ELRS) ไม่ใช่ SBUS ·
+        TX ไขว้กับ RX · สายเส้นเดียวกับที่ต่อ Autopilot ใช้ได้ทันที</p>
+    </dialog>
+    <button class="doclink" type="button">วิธีใช้งาน (ELRS Checker)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>วิธีใช้งาน (ELRS Checker)</h3><button class="docx" type="button">ปิด</button></div>
+      <ol>
+        <li>ต่อรีซีฟเวอร์ตามตาราง เปิดวิทยุ bind ให้ไฟรีซีฟเวอร์ติดค้าง — มุมขวาบนของจอเปลี่ยนจาก <b>NO RX</b> เป็น <b>LQ</b></li>
+        <li>หน้า <b>CH</b>: โยกทุกสติ๊ก สวิตช์ และปุ่มหมุน แล้วดูว่าขยับช่องที่ตั้งใจไว้ · แตะ <b>RST</b> เพื่อเริ่มเก็บค่าต่ำสุด/สูงสุดใหม่</li>
+        <li>CH5 คือ Arm ของ ELRS: สีเขียว = ARM, แดง = DISARM · โหมด Hybrid/Wide ส่ง CH5 ได้แค่สองค่า สวิตช์สามทางบน CH5 ใช้ไม่ได้</li>
+        <li>ปิดวิทยุ: จอต้องขึ้น <b>FAILSAFE</b> พร้อมเสียงยาว · เปิดใหม่ต้องกลับมาเอง</li>
+        <li>ช่อง FM บนวิทยุขึ้น <b>CHECKER</b> = telemetry กลับถึงวิทยุ (ถ้าไม่ขึ้น ตรวจว่า Telem Ratio ไม่ได้ตั้งเป็น Off หรือ Race)</li>
+      </ol>
+      <p class="muted">จอขึ้น <b>BAD DATA</b> = มีข้อมูลเข้าแต่อ่านไม่ได้: ตรวจว่ารีซีฟเวอร์เป็น CRSF 420000 และ TX/RX ไม่สลับ</p>
+    </dialog>
+    </div>
+  </div>
+
+  <!-- LIPO DOCTOR -->
+  <div class="panel lipo" id="lipo">
+    <div class="pname">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="square">
+        <path d="M2 7 H19 V17 H2 Z"/><path d="M22 10 V14"/><path d="M5 12 H8 L9.5 9 L11.5 15 L13 12 H16"/>
+      </svg>
+      <h2>LIPO DOCTOR</h2>
+    </div>
+    <p class="pdesc">คายประจุและตรวจแบตลิเธียม 2–6S และ NiMH / NiCd / ตะกั่ว: ลงแรงดัน storage วัดความจุ วัด IR ให้เกรดแบตรายก้อน จอภาษาไทย</p>
+    <esp-web-install-button id="lipoBtn" manifest="../manifest_lipo.json">
+      <button slot="activate" class="inst">ติดตั้ง <svg aria-hidden="true" width="9" height="10" viewBox="0 0 8 10"><path d="M1.5 1.5 L6.5 5 L1.5 8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </esp-web-install-button>
+    <div class="meta">
+      <span><b id="lipoVer">v…</b></span>
+      <span id="lipoDate">อัปเดตล่าสุด: …</span>
+    </div>
+    <p class="pnote">ต้องมีบอร์ดเสริม LiPo Doctor ของ KungRC (ยังไม่วางขาย) · CYD เปล่าใช้ไม่ได้</p>
+    <div class="plinks">
+    <button class="doclink" type="button">ความสามารถ (LiPo Doctor)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>ความสามารถ (LiPo Doctor)</h3><button class="docx" type="button">ปิด</button></div>
+      <p>แบต LiPo, LiHV, Li-ion, LiFePO4 ขนาด 2–6S (นับจำนวนเซลล์เองจากสายบาลานซ์) ·
+        <b>STORAGE</b> คายลงแรงดันเก็บพร้อมปรับสมดุลเซลล์ · <b>CAPACITY</b> วัดความจุจริงเป็น mAh และ Wh ·
+        <b>CHECK</b> ดูแรงดันทุกเซลล์ · <b>IR</b> วัดความต้านทานภายในรายเซลล์และทั้งก้อน · <b>BALANCE</b> ปรับสมดุลเซลล์อย่างเดียว ·
+        NiMH / NiCd / ตะกั่ว (ไม่มีสายบาลานซ์ ตั้งจำนวนเซลล์เอง) ใช้ได้กับความจุ IR และตรวจ ·
+        จำแบตได้ 50 ก้อน (ความจุตามสเปก ชื่อ ค่า IR ครั้งแรก) ให้เกรด A/B/C และเก็บประวัติลงการ์ด SD ·
+        กระแสคายประจุ 0.5–3 A ไม่เกิน 30 W · กราฟแรงดัน กระแส และอุณหภูมิ · บันทึก CSV ลงการ์ด SD ทุกงาน ·
+        แจ้ง Telegram ตอนเริ่ม ระหว่างทำ และจบงาน (แนบไฟล์ CSV) พร้อมชื่อแบต และถามสถานะด้วย <code>/status</code> ·
+        เลือกให้เริ่มโหมดเก็บเองเมื่อเสียบแบต (นับถอยหลัง 10 วิ กดยกเลิกได้) · หน้าเว็บบนมือถือดูค่าสด กด STOP และตั้งเกณฑ์เกรด ·
+        จอภาษาไทยหรืออังกฤษ · OTA</p>
+      <p class="muted warn">บอร์ดเสริมตัดโหลดเองโดยไม่รอเฟิร์มแวร์เมื่อ CYD ค้างเกิน 2 วิ หรือฮีตซิงก์ร้อนเกิน 80 °C ·
+        มีปุ่ม STOP บนบอร์ด · เลือกชนิดแบตไม่ตรงกับแรงดันจริง เครื่องจะเตือนและไม่เริ่มงาน</p>
+    </dialog>
+    <button class="doclink" type="button">การต่อสาย (LiPo Doctor)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>การต่อสาย (LiPo Doctor)</h3><button class="docx" type="button">ปิด</button></div>
+      <table class="pin">
+        <tr><th>บอร์ดเสริม</th><th>ต่อที่บอร์ด CYD</th></tr>
+        <tr><td>J8 สาย 4 เส้น</td><td>CN1: 3.3V · IO27 (SDA) · IO22 (SCL) · GND</td></tr>
+        <tr><td>J7 สาย 4 เส้น</td><td>P1: 5V · GND</td></tr>
+        <tr><td>ลำโพง 8 Ω หรือ buzzer แบบ passive (ไม่บังคับ)</td><td>SPEAK (JST 1.25 มม. 2 ขา, IO26)</td></tr>
+      </table>
+      <p>แบต: สายไฟหลักเสียบ XT60 · สายบาลานซ์เสียบช่อง JST-XH 6S (แบต 2S–5S ใช้สายแปลง ขา 1 = B−) ·
+        บอร์ดเสริมจ่ายไฟ 5V ให้ CYD ทาง P1 จากแบตที่กำลังทดสอบ (ขา TX/RX ของ P1 ไม่ได้ใช้)</p>
+      <p>เสียงเตือน: เสียบลำโพงเล็กหรือ buzzer แบบ passive ที่ช่อง SPEAK ของ CYD (มีภาคขยายในตัว) ·
+        แตะปุ่มดังติ๊ก · จบงานเสียงสูง · ผิดปกติเสียงต่ำยาว · buzzer แบบ active ใช้ไม่ได้ดีเพราะดังความถี่เดียว</p>
+      <p class="muted">บอร์ดเสริมซ้อนอยู่ใต้ CYD ด้วยรูยึดชุดเดียวกับ CYD Power Pack · แบตเหลือน้อยจนบอร์ดไม่ติด ให้เสียบ USB ที่ CYD</p>
+    </dialog>
+    <button class="doclink" type="button">วิธีใช้งาน (LiPo Doctor)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>วิธีใช้งาน (LiPo Doctor)</h3><button class="docx" type="button">ปิด</button></div>
+      <ol>
+        <li>ประกอบบอร์ดเสริมใต้ CYD ต่อสาย CN1 และ P1 แล้วติดตั้งเฟิร์มแวร์จากปุ่มด้านบน</li>
+        <li>ครั้งแรกปรับเทียบกับมัลติมิเตอร์ผ่าน Serial 115200: <code>CAL TAP</code> · <code>CAL V</code> · <code>CAL I</code>
+          แล้ว <code>SAVE</code> (ค่าเก็บในบอร์ดเสริม จอขึ้น "Not calibrated" จนกว่าจะทำ)</li>
+        <li>แตะปุ่ม <b>แบต</b> มุมซ้ายบนเพื่อเลือกเบอร์ก้อน ตั้งความจุตามสเปกและชื่อ (ไม่ระบุก้อนก็ได้)</li>
+        <li>เสียบ XT60 และสายบาลานซ์ จอขึ้นจำนวนเซลล์เอง · แถวปุ่มล่างแตะเลือกโหมด ชนิดแบต และกระแส แล้วกด <b>เริ่ม</b></li>
+        <li>ระหว่างทำงาน ปุ่มซ้ายสลับดูกราฟ · ปุ่มขวาเป็น <b>หยุด</b> · จบงานแล้วจอบอกเกรด · CSV อยู่ในโฟลเดอร์ <code>/lipo</code> ของการ์ด SD</li>
+        <li>โหมด <b>ตั้งค่า</b>: ตั้ง WiFi (จำได้ 5 วง ต่อวงที่แรงสุดเอง) · WEB สแกน QR ต่อ WiFi ของเครื่องแล้วเปิดหน้าเว็บ
+          ตั้ง Telegram และเกณฑ์เกรดได้ที่นั่น · อัปเดต เช็กรุ่นใหม่ · ภาษา ไทย/EN · เก็บอัตโนมัติ เปิด/ปิด</li>
+      </ol>
+      <p class="muted">Telegram ต้องมี bot token จาก @BotFather และ chat id จาก @userinfobot</p>
+    </dialog>
+    </div>
+  </div>
+
+  <!-- ENGINE HOUR -->
+  <div class="panel hour" id="hour">
+    <div class="pname">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="square">
+        <circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5 V13.5 L14.8 15.3"/><path d="M9.5 2.5 H14.5"/><path d="M12 2.5 V6"/>
+      </svg>
+      <h2>ENGINE HOUR</h2>
+    </div>
+    <p class="pdesc">นับชั่วโมงเครื่องยนต์ตั้งแต่เปิดกุญแจ เตือนรอบเปลี่ยนน้ำมัน สำรองค่าลงการ์ด SD จอภาษาไทย</p>
+    <esp-web-install-button id="hourBtn" manifest="../manifest_hour.json">
+      <button slot="activate" class="inst">ติดตั้ง <svg aria-hidden="true" width="9" height="10" viewBox="0 0 8 10"><path d="M1.5 1.5 L6.5 5 L1.5 8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </esp-web-install-button>
+    <div class="meta">
+      <span><b id="hourVer">v…</b></span>
+      <span id="hourDate">อัปเดตล่าสุด: …</span>
+    </div>
+    <p class="pnote">ไฟจากสวิตช์กุญแจผ่านอะแดปเตอร์ 12V→USB · ไม่ต้องต่อเซ็นเซอร์เพิ่ม</p>
+    <div class="plinks">
+    <button class="doclink" type="button">ความสามารถ (Engine Hour)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>ความสามารถ (Engine Hour)</h3><button class="docx" type="button">ปิด</button></div>
+      <p>เริ่มนับเองทันทีที่ไฟเข้าบอร์ด · หน้าหลักแสดงชั่วโมงสะสม นาที และเวลาของรอบนี้ ·
+        บันทึกค่าทุก 10 วินาที ไฟดับกะทันหันเสียไม่เกิน 10 วินาที ·
+        <b>เตือนเปลี่ยนน้ำมัน</b> ตามชั่วโมงที่ตั้ง (ตัวเลขเป็นสีแดงและบี๊บเมื่อถึงรอบ) ·
+        <b>รหัสล็อก 4 หลัก</b> กันคนอื่นแก้ชั่วโมง · ล้างค่าต้องพิมพ์ Yes ยืนยันทุกครั้ง ·
+        <b>สำรองลงการ์ด SD</b> อัตโนมัติทุก 10 นาที ย้ายการ์ดไปบอร์ดใหม่แล้วกู้คืนได้ ·
+        ปรับความสว่างจอ 4 ระดับ · กลับจอ 180° ย้ายฝั่งเสียบสาย · จอไทย/อังกฤษ · OTA</p>
+    </dialog>
+    <button class="doclink" type="button">การต่อสาย (Engine Hour)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>การต่อสาย (Engine Hour)</h3><button class="docx" type="button">ปิด</button></div>
+      <table class="pin">
+        <tr><th>อุปกรณ์</th><th>ต่อที่บอร์ด CYD</th></tr>
+        <tr><td>อะแดปเตอร์ 12V→USB 5V (ต่อหลังสวิตช์กุญแจ)</td><td>ช่อง USB ของบอร์ด</td></tr>
+        <tr><td>การ์ด microSD (ไม่บังคับ แนะนำ)</td><td>ช่องการ์ดบนบอร์ด</td></tr>
+        <tr><td>ลำโพงจิ๋ว 4Ω (ไม่บังคับ)</td><td>ช่อง SPEAK (IO26 / GND)</td></tr>
+      </table>
+      <p class="muted warn">ใช้อะแดปเตอร์รถที่มีวงจรกันไฟกระชาก · ตอนสตาร์ทเครื่องไฟอาจตกจนบอร์ดรีสตาร์ท ค่าที่นับไม่หาย</p>
+    </dialog>
+    <button class="doclink" type="button">วิธีใช้งาน (Engine Hour)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>วิธีใช้งาน (Engine Hour)</h3><button class="docx" type="button">ปิด</button></div>
+      <ol>
+        <li>หน้า <b>ตั้งค่า</b> กด <b>ตั้งชั่วโมงเครื่อง</b> ใส่ชั่วโมงตามหน้าปัดเดิม (เช่น 1234.5) แล้วกดใช่</li>
+        <li>หน้า <b>บำรุงรักษา</b> ตั้งรอบน้ำมัน (เช่น ทุก 100 ชม.) · เปลี่ยนน้ำมันเสร็จกด <b>เปลี่ยนน้ำมันแล้ว</b></li>
+        <li>ถ้าเครื่องมีคนอื่นใช้ ตั้ง <b>รหัสล็อก</b> ในหน้าบำรุงรักษา (ลืมรหัส ปลดได้ผ่านสาย USB)</li>
+        <li>เสียบการ์ด SD ทิ้งไว้ในเครื่อง · บอร์ดเสียให้ย้ายการ์ดไปบอร์ดใหม่ ติดตั้งเฟิร์มแวร์ แล้วกด <b>กู้คืนจาก SD</b></li>
+        <li>ตั้ง WiFi ในหน้าตั้งค่า แล้วกด <b>อัปเดตเฟิร์มแวร์ (OTA)</b> รับรุ่นใหม่</li>
+      </ol>
+      <p class="muted">หน้าหลักไม่มีปุ่ม กันนิ้วโดนพลาด · ใช้ปุ่ม &lt; / &gt; ด้านล่างเปลี่ยนหน้า</p>
+    </dialog>
+    </div>
+  </div>
+
+</div><!-- /panels -->
+
+<section id="pinout">
+  <div class="shead"><h2>ผังพินบอร์ด CYD</h2>
+    <span class="thai">ฉบับเต็ม — ใช้ร่วมกันได้ทุกโปรเจกต์</span></div>
+  <div class="frame">
+    <p class="muted" style="margin-top:0">ใช้ร่วมกันได้ทุกโปรเจกต์ — จุดต่อขยาย (Expansion IO1/IO2)
+      คือคอนเนกเตอร์ P3 และ CN1 ที่อ้างถึงในตารางต่อสายของแต่ละแผงด้านบน</p>
+    <img src="../cyd_pinout.jpg" alt="ผังพินบอร์ด ESP32-2432S028R (CYD)"
+         style="width:100%;height:auto;border:1px solid var(--rule);border-radius:4px;background:#fff;display:block">
+  </div>
+</section>
+
+<section id="shop">
+  <div class="shead"><h2>อุปกรณ์ที่ใช้</h2>
+    <span class="thai">ลิงก์ร้านแนะนำ</span></div>
+  <div class="support"><strong>ช่วยสนับสนุน KungRC — กดซื้อผ่านลิงก์ SHOPEE ในตารางนี้</strong>
+    <ul><li>ราคาที่คุณจ่ายเท่าเดิมทุกบาท</li><li>ร้านจ่ายค่าแนะนำให้เรา เป็นทุนทำเฟิร์มแวร์ฟรีตัวต่อไป</li><li>ส่งจากในประเทศ คัดจากรีวิวดีและยอดขายสูง</li></ul></div>
+  <div class="tablewrap">
+  <table class="shop">
+    <tr><th>อุปกรณ์</th><th>ใช้กับ</th><th></th></tr>
+    <tr>
+      <td><b>บอร์ด ESP32 CYD 2.8" จอสัมผัส TFT</b><br>
+        <span class="muted">ตัวเครื่องหลัก — ต้องมี</span></td>
+      <td><span class="use u-vario">VARIO</span><span class="use u-lap">LAP</span><span class="use u-boat">BOAT</span><span class="use u-cnc">CNC</span><span class="use u-rotary">ROTARY</span><span class="use u-hud">HUD</span><span class="use u-chk">ELRS</span><span class="use u-lipo">LIPO</span><span class="use u-hour">HOUR</span></td>
+      <td><a href="https://s.shopee.co.th/5foDlJPUiU?share_channel_code=6" target="_blank">SHOPEE ↗</a><br>
+          <a href="https://s.shopee.co.th/40g0IqAmN3?share_channel_code=6" target="_blank">อีกร้าน ↗</a></td>
+    </tr>
+    <tr>
+      <td><b>PCA9685 16-Channel PWM Servo Driver</b><br>
+        <span class="muted">ขับหางเสือ/ESC/servo กระบะเหยื่อ · ต่อ I²C ที่ CN1 · หัวใจของ Autopilot</span></td>
+      <td><span class="use u-boat">BOAT</span></td>
+      <td><a href="https://s.shopee.co.th/2qU2uZvdZ5?share_channel_code=6" target="_blank">SHOPEE ↗</a></td>
+    </tr>
+    <tr>
+      <td><b>GY-87 (MPU6050 + เข็มทิศ + BMP180)</b><br>
+        <span class="muted">เข็มทิศนำทาง + IMU · ต่อ I²C ที่ CN1 · <b>เลือกรุ่น GY-87</b> ในตัวเลือกร้าน · เฟิร์มแวร์ตรวจพบเอง</span></td>
+      <td><span class="use u-boat">BOAT</span></td>
+      <td><a href="https://s.shopee.co.th/20uvv0VVUe?share_channel_code=6" target="_blank">SHOPEE ↗</a></td>
+    </tr>
+    <tr>
+      <td><b>GPS ATGM336H (GPS+BeiDou) พร้อม EEPROM</b><br>
+        <span class="muted">ต่อที่ P3: TX→IO35 · จำเป็นสำหรับ Lap Timer และ Autopilot / เสริมให้ Variometer</span></td>
+      <td><span class="use u-vario">VARIO</span><span class="use u-lap">LAP</span><span class="use u-boat">BOAT</span></td>
+      <td><a href="https://s.shopee.co.th/2qU2NIbutt?share_channel_code=6" target="_blank">SHOPEE ↗</a></td>
+    </tr>
+    <tr>
+      <td><b>เซ็นเซอร์ AHT20 + BMP280</b><br>
+        <span class="muted">อุณหภูมิ/ความชื้น/ความดัน · ต่อที่ CN1 (I²C) · หัวใจของ Variometer</span></td>
+      <td><span class="use u-vario">VARIO</span></td>
+      <td><a href="https://s.shopee.co.th/7KwRjbF1ne?share_channel_code=6" target="_blank">SHOPEE ↗</a></td>
+    </tr>
+    <tr>
+      <td><b>ลำโพงจิ๋ว 4Ω 3W (35×25mm)</b><br>
+        <span class="muted">เสียง vario / เสียงตัดรอบ / เสียงแจ้งโหมด · ต่อช่อง SPEAK · ตรงสเปกวงจรเสียงบอร์ด (4Ω)</span></td>
+      <td><span class="use u-vario">VARIO</span><span class="use u-lap">LAP</span><span class="use u-boat">BOAT</span></td>
+      <td><a href="https://s.shopee.co.th/8Kp0agCj0Q?share_channel_code=6" target="_blank">SHOPEE ↗</a></td>
+    </tr>
+    <tr>
+      <td><b>สาย Molex MX1.25 2P ยาว 100mm</b><br>
+        <span class="muted">สายต่อลำโพงเข้าช่อง SPEAK</span></td>
+      <td><span class="use u-vario">VARIO</span><span class="use u-lap">LAP</span><span class="use u-boat">BOAT</span></td>
+      <td><a href="https://s.shopee.co.th/8plFbdmxAY?share_channel_code=6" target="_blank">SHOPEE ↗</a></td>
+    </tr>
+    <tr>
+      <td><b>สาย JST 1.25mm ตัวผู้-เมีย 4P ยาว 15ซม. (5 คู่)</b><br>
+        <span class="muted">ต่อเซ็นเซอร์ที่ CN1 และ GPS ที่ P3</span></td>
+      <td><span class="use u-vario">VARIO</span><span class="use u-lap">LAP</span><span class="use u-boat">BOAT</span></td>
+      <td><a href="https://s.shopee.co.th/3g39RUrmBv?share_channel_code=6" target="_blank">SHOPEE ↗</a></td>
+    </tr>
+    <tr>
+      <td><b>KS UBEC 5V (low-noise RF filter)</b><br>
+        <span class="muted">ไฟเลี้ยง PCA9685 + servo หางเสือ/กระบะเหยื่อ · เลือกรุ่น 3A ก็พอ ·
+          เสียงรบกวนต่ำ ไม่กวน GPS/เข็มทิศ · ห้ามดึงไฟ servo จากบอร์ด CYD โดยตรง</span></td>
+      <td><span class="use u-boat">BOAT</span></td>
+      <td><a href="https://s.shopee.co.th/9V0xznoO02?share_channel_code=6" target="_blank">SHOPEE ↗</a></td>
+    </tr>
+    <tr>
+      <td><b>NA077 Logic Level Converter 2 Channel 3.3V↔5V</b><br>
+        <span class="muted">แปลงระดับสัญญาณจอ (3.3V) ↔ บอร์ด GRBL (5V) แทนวงจรตัวต้านทาน R1k/R2k ·
+          ใช้ Chan1 ช่องเดียวครบทั้งไป-กลับ · ขา LV ต้องต่อ 3.3V จาก CN1 ของจอ</span></td>
+      <td><span class="use u-cnc">CNC</span></td>
+      <td><a href="https://s.shopee.co.th/4qFJb8hR7V" target="_blank">SHOPEE ↗</a></td>
+    </tr>
+    <tr>
+      <td><b>การ์ด microSD SanDisk Ultra 32GB</b><br>
+        <span class="muted">บันทึกเที่ยวบิน / ประวัติรอบ / ไฟล์งาน CNC / สำรองชั่วโมงเครื่อง / CSV แบต · 32GB พอ (ฟอร์แมต FAT32)</span></td>
+      <td><span class="use u-vario">VARIO</span><span class="use u-lap">LAP</span><span class="use u-cnc">CNC</span><span class="use u-hour">HOUR</span><span class="use u-lipo">LIPO</span></td>
+      <td><a href="https://s.shopee.co.th/5VXempV29M" target="_blank">SHOPEE ↗</a></td>
+    </tr>
+    <tr>
+      <td><b>รีซีฟเวอร์ ELRS 2.4GHz (ExpressLRS, ต่อสาย UART)</b><br>
+        <span class="muted">ต่อที่ P1 ส่งค่าแบบ CRSF · ใช้กับ Autopilot และ ELRS Checker · ผูก (bind) กับรีโมตก่อนใช้</span></td>
+      <td><span class="use u-boat">BOAT</span><span class="use u-chk">ELRS</span></td>
+      <td><a href="https://s.shopee.co.th/3LTACpIeLq" target="_blank">SHOPEE ↗</a></td>
+    </tr>
+    <tr>
+      <td><b>เซอร์โว MG996R เฟืองโลหะ</b><br>
+        <span class="muted">เปิดกระบะเหยื่อ · ต่อ PCA9685 CH2 · ไฟจาก UBEC ไม่ใช่จากบอร์ด</span></td>
+      <td><span class="use u-boat">BOAT</span></td>
+      <td><a href="https://s.shopee.co.th/3VmaP8I10t" target="_blank">SHOPEE ↗</a></td>
+    </tr>
+    <tr>
+      <td><b>ไดรเวอร์สเต็ปมอเตอร์ A4988 + ฮีตซิงก์</b><br>
+        <span class="muted">ขับ NEMA17 ของแท่นหมุน · ปรับ Vref ก่อนใช้ · คร่อม VMOT ด้วยคาปาซิเตอร์ 100µF</span></td>
+      <td><span class="use u-rotary">ROTARY</span></td>
+      <td><a href="https://s.shopee.co.th/4B2HCMFTex" target="_blank">SHOPEE ↗</a></td>
+    </tr>
+    <tr>
+      <td><b>สเต็ปมอเตอร์ NEMA17 17HS4401S</b><br>
+        <span class="muted">มอเตอร์ของแท่นหมุนแบ่งองศา · 1.7A ต่อเฟส</span></td>
+      <td><span class="use u-rotary">ROTARY</span></td>
+      <td><a href="https://s.shopee.co.th/3g60bRHNfs" target="_blank">SHOPEE ↗</a></td>
+    </tr>
+    <tr>
+      <td><b>อะแดปเตอร์ 12V 2A หัว DC 5.5×2.5</b><br>
+        <span class="muted">ไฟเลี้ยงมอเตอร์ของแท่นหมุน (VMOT) · จอ CYD ใช้ไฟ USB แยก</span></td>
+      <td><span class="use u-rotary">ROTARY</span></td>
+      <td><a href="https://s.shopee.co.th/3qPQnkGkKv" target="_blank">SHOPEE ↗</a></td>
+    </tr>
+    <tr>
+      <td><b>ที่ชาร์จในรถ UGREEN (USB)</b><br>
+        <span class="muted">ไฟ 5V เข้าจอในรถ · ต่อหลังสวิตช์กุญแจ จอเปิด-ปิดตามเครื่อง · ยี่ห้อที่มีวงจรป้องกันไฟกระชาก</span></td>
+      <td><span class="use u-hud">HUD</span><span class="use u-hour">HOUR</span></td>
+      <td><a href="https://s.shopee.co.th/6L6lmMRrSV" target="_blank">SHOPEE ↗</a></td>
+    </tr>
+  </table>
+  </div>
+</section>
+
+<section id="case">
+  <div class="shead"><h2>เคสพิมพ์ 3D</h2>
+    <span class="thai">ไฟล์ฟรีจาก Printables</span></div>
+  <div class="frame">
+    <p class="muted" style="margin-top:0">ไฟล์ STL สำหรับบอร์ด ESP32-2432S028R — ใช้ได้กับทุกโปรเจกต์</p>
+    <ul style="margin:6px 0 0 18px;padding:0">
+      <li><a href="https://www.printables.com/tag/cyd" target="_blank">รวมโมเดลแท็ก "cyd" ทั้งหมด</a> — เลือกดูได้หลายแบบ</li>
+      <li><a href="https://www.printables.com/model/793451-esp32-2432s028-usb-c-module-case-cheap-yellow-disp" target="_blank">USB-C Module Case</a></li>
+      <li><a href="https://www.printables.com/model/685845-enclosure-for-sunton-esp32-2432s028r-cheap-yellow-" target="_blank">Enclosure for Sunton ESP32-2432S028R</a></li>
+      <li><a href="https://www.printables.com/model/840199-case-for-esp32-2432s028r-aka-cheap-yellow-display" target="_blank">Case for ESP32-2432S028R</a></li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p>หลังติดตั้งครั้งแรก: ตั้ง WiFi ในหน้า Settings ของเครื่อง แล้วรับอัปเดตรุ่นถัดไปผ่านปุ่ม OTA/CHECK UPDATE บนจอได้เลย</p>
+</footer>
+
+</div><!-- /wrap -->
+
+<script>
+// ---- เวอร์ชัน + วันที่อัปเดตล่าสุด: อ่านสดจาก manifest*.json ----
+// (ไม่ต้องมาแก้เลขในหน้านี้เองทุกรุ่น — อัปเดต manifest ที่ไหนก็ขึ้นตรงนี้เอง)
+function loadReleaseMeta(prefix, manifestFile) {
+  fetch('../' + manifestFile + '?_=' + Date.now())
+    .then(function (r) { return r.json(); })
+    .then(function (m) {
+      var el = document.getElementById(prefix + 'Ver');
+      if (el) el.textContent = 'v' + m.version;
+      var de = document.getElementById(prefix + 'Date');
+      if (de && m.updated) {
+        var d = new Date(m.updated + 'T00:00:00');
+        de.textContent = 'อัปเดตล่าสุด ' + d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+      }
+    })
+    .catch(function () {});
+}
+loadReleaseMeta('vario', 'manifest_vario.json');
+loadReleaseMeta('lap', 'manifest_laptimer.json');
+loadReleaseMeta('boat', 'manifest_boat.json');
+loadReleaseMeta('cnc', 'manifest_cnc.json');
+loadReleaseMeta('rotary', 'manifest_rotary.json');
+loadReleaseMeta('hud', 'manifest_hud.json');
+loadReleaseMeta('chk', 'manifest_checker.json');
+loadReleaseMeta('lipo', 'manifest_lipo.json');
+loadReleaseMeta('hour', 'manifest_hour.json');
+
+// ---- ปุ่มติดตั้ง Variometer ต้องขอรหัสทีละคำขอ (ผู้ใช้สั่ง 2026-12-14) ----
+// กดขอ: สุ่มรหัส 6 หลักในเบราว์เซอร์ → เข้ารหัสด้วยกุญแจสาธารณะ RSA ของ KungRC ใส่อีเมล → เจ้าของถอดด้วย owner-vario.html แล้วโทรบอก
+// หน้าเว็บเก็บแค่แฮชของรหัส ผู้ขอจึงเห็นรหัสจากอีเมลของตัวเองไม่ได้ และรหัสใช้ได้กับเบราว์เซอร์ที่ขอเท่านั้น
+// shortcut: ล็อกฝั่งเบราว์เซอร์เท่านั้น ไฟล์ .bin ใน repo สาธารณะยังดาวน์โหลดตรงได้ — กันจริงต้องย้ายไฟล์ไปที่ที่มีเซิร์ฟเวอร์ตรวจสิทธิ์
+var VARIO_PUB = 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2iqdiz/KutBX+T2OwnpP4uNpAFOCisuaUAIuBAFsFnO21PJJZgTVm/Ps03VMDHvyf4XUwNf4c6FDub8nQI/GqoST2j5EHYUZIysj5o5qZLGQiFBrXKyTpHApMXi2f899QfWMlW33T4jmLeR5B9/9Q+F2ajKUUaqMwPe/RtjUfdyjOzjH1F38av6jfC7ENVyOPg9VKNVTg4bLm4BSezSI1x6iEjtG8v0vK+/lHy3PHcMm07CaGLLZRTn7vfwzRYlyWMniQLP7SOJWhW2wlrJErh65h49w1LE/hKMndejx26SRQP1+9D8pGDt/7CLG09E8RpTLvA4culQjj7McIOIFmQIDAQAB';
+var VARIO_MAIL = 'pitak.ttg@gmail.com';
+function b64(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))); }
+function sha256hex(text) {
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode('kungrc-vario-v2:' + text)).then(function (buf) {
+    return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+  });
+}
+function varioUnlocked() {
+  document.getElementById('varioLockBtn').hidden = true;
+  document.getElementById('varioBtn').hidden = false;
+}
+try { if (localStorage.getItem('kungrc_vario_unlock2') === '1') varioUnlocked(); } catch (e) {}
+(function () {
+  var dlg = document.getElementById('varioLockDlg');
+  var input = document.getElementById('varioCode'), msg = document.getElementById('varioCodeMsg');
+  var box = document.getElementById('varioReqBox'), text = document.getElementById('varioReqText');
+  function pending() { try { return JSON.parse(localStorage.getItem('kungrc_vario_req') || 'null'); } catch (e) { return null; } }
+  function body(ct) {
+    return 'ขอรหัสติดตั้ง Variometer\n\nชื่อ: \nเบอร์โทรกลับ: \n\nเลขคำขอ (ห้ามแก้):\n' + ct + '\n';
+  }
+  function showReq(ct) {
+    text.value = body(ct); box.hidden = false;
+    location.href = 'mailto:' + VARIO_MAIL + '?subject=' + encodeURIComponent('ขอรหัสติดตั้ง Variometer') +
+                    '&body=' + encodeURIComponent(body(ct));
+  }
+  document.getElementById('varioLockBtn').addEventListener('click', function () {
+    msg.textContent = '';
+    var p = pending();
+    if (p) { text.value = body(p.ct); box.hidden = false; }
+    dlg.showModal();
+  });
+  document.getElementById('varioReqBtn').addEventListener('click', function () {
+    var p = pending();
+    if (p) { showReq(p.ct); return; }                 // ขอไปแล้ว: ส่งคำขอเดิมซ้ำ รหัสที่โทรบอกจะยังตรง
+    var n = new Uint32Array(1); crypto.getRandomValues(n);
+    var code = String(n[0] % 1000000).padStart(6, '0');
+    var der = Uint8Array.from(atob(VARIO_PUB), function (c) { return c.charCodeAt(0); });
+    crypto.subtle.importKey('spki', der, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt'])
+      .then(function (key) { return crypto.subtle.encrypt({ name: 'RSA-OAEP' }, key, new TextEncoder().encode(code)); })
+      .then(function (ct) {
+        var c64 = b64(ct);
+        return sha256hex(code).then(function (h) {
+          localStorage.setItem('kungrc_vario_req', JSON.stringify({ h: h, ct: c64 }));
+          showReq(c64);
+        });
+      })
+      .catch(function () { msg.textContent = 'เบราว์เซอร์นี้สร้างคำขอไม่ได้ ลองใช้ Chrome หรือ Edge รุ่นใหม่'; });
+  });
+  document.getElementById('varioReqCopy').addEventListener('click', function () {
+    navigator.clipboard.writeText(text.value).then(function () { msg.textContent = 'คัดลอกแล้ว'; });
+  });
+  document.getElementById('varioCodeForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var code = input.value.replace(/\D/g, ''), p = pending();
+    if (!p) { msg.textContent = 'กดขอรหัสทางอีเมลก่อน'; return; }
+    if (code.length !== 6) { msg.textContent = 'รหัสต้องเป็นตัวเลข 6 หลัก'; return; }
+    sha256hex(code).then(function (h) {
+      if (h !== p.h) { msg.textContent = 'รหัสไม่ตรงกับคำขอของเครื่องนี้ ตรวจตัวเลขอีกครั้ง'; return; }
+      try { localStorage.setItem('kungrc_vario_unlock2', '1'); localStorage.removeItem('kungrc_vario_req'); } catch (e) {}
+      dlg.close();
+      varioUnlocked();
+      document.querySelector('#varioBtn .inst').focus();
+    });
+  });
+})();
+
+// ---- PWA: ติดตั้งเป็นแอปได้ + เปิดหน้า/คู่มือ/ผังพินได้ตอนไม่มีเน็ต (เฟิร์มแวร์ยังต้องใช้เน็ต) ----
+if ('serviceWorker' in navigator) navigator.serviceWorker.register("../sw.js");
+
+// ---- คู่มือแบบหน้าต่าง ----
+document.querySelectorAll('.doclink').forEach(function (btn) {
+  btn.addEventListener('click', function () { btn.nextElementSibling.showModal(); });
+});
+document.querySelectorAll('.docdlg').forEach(function (dlg) {
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+  dlg.querySelector('.docx').addEventListener('click', function () { dlg.close(); });
+});
+
+</script>
+</body>
+</html>

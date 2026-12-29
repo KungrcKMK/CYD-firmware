@@ -1,7 +1,7 @@
 // Service worker ของ kungrc.dev — ออฟไลน์ได้เฉพาะหน้าเว็บ คู่มือ ผังพิน (ไม่เก็บเฟิร์มแวร์ ตามที่เจ้าของเลือก 2026-11-05)
 // เปลี่ยนรายการ SHELL เมื่อไหร่ให้ขยับเลข CACHE
-const CACHE = 'kungrc-v1';
-const SHELL = ['./', 'index.html', 'orbitron.ttf', 'cyd_pinout.jpg', 'manifest.webmanifest',
+const CACHE = 'kungrc-v2';
+const SHELL = ['./', 'firmware/', 'orbitron.ttf', 'cyd_pinout.jpg', 'manifest.webmanifest',
   'icons/favicon-32.png', 'icons/favicon-16.png', 'icons/icon-192.png'];
 
 self.addEventListener('install', e => {
@@ -31,7 +31,7 @@ self.addEventListener('fetch', e => {
     e.respondWith(fetch(req).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(key(req.url), copy)); }
       return res;
-    }).catch(() => caches.match(key(req.url)).then(r => r || caches.match('index.html'))));
+    }).catch(() => caches.match(key(req.url)).then(r => r || caches.match('firmware/'))));
     return;
   }
   // ฟอนต์ รูป ไอคอน สคริปต์: ใช้ของในแคชทันที แล้วอัปเดตเบื้องหลัง
