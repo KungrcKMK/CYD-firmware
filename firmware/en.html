@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KungRC Firmware Installer</title>
+<meta name="description" content="Flash ESP32-2432S028R (CYD) touchscreen firmware from your browser: Variometer, GPS Lap Timer, Autopilot, CNC Pendant, Rotary Indexer, HUD Nav, ELRS Checker, LiPo Doctor, Engine Hour">
+<meta name="theme-color" content="#101318">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../icons/favicon-16.png" sizes="16x16" type="image/png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<link rel="alternate" hreflang="th" href="https://kungrc.dev/firmware/">
+<link rel="alternate" hreflang="en" href="https://kungrc.dev/firmware/en.html">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <nav class="nav" aria-label="Main menu">
+    <a class="logo" href="../en.html" aria-label="KungRC home">KUNGRC</a>
+    <span class="links">
+      <a href="#pinout">Pinout</a>
+      <a href="#shop">Parts</a>
+      <a href="#case">3D case</a>
+    </span>
+    <a class="lang" href="./" lang="th" hreflang="th">ไทย</a>
+  </nav>
+
+  <div class="hero">
+    <h1>Install ESP32 CYD firmware from your browser</h1>
+    <p class="sub">9 ready-to-use firmwares for the ESP32-2432S028R touchscreen board.
+      Install over a USB cable with no extra software. Works in Chrome and Edge.</p>
+    <div class="run" aria-label="3 installation steps">
+      <span class="rs"><b>1</b><span>Connect the board to your computer with a USB data cable</span></span>
+      <span class="rs"><b>2</b><span>Choose a firmware from the list below</span></span>
+      <span class="rs"><b>3</b><span>Click Install → select the port → wait until it finishes</span></span>
+    </div>
+    <p class="run-note">Cannot connect: hold the <code>BOOT</code> button on the board while you click Install ·
+      No port in the list: install the driver first —
+      <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html" target="_blank">CH340 for Windows</a> ·
+      <a href="https://www.wch-ic.com/downloads/CH34XSER_MAC_ZIP.html" target="_blank">macOS</a> (built into Linux)</p>
+  </div>
+</header>
+
+<div class="panels">
+
+  <!-- VARIOMETER -->
+  <div class="panel vario" id="vario">
+    <div class="pname">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="square">
+        <path d="M3 8 Q12 2 21 8"/><path d="M5 8.6 L11 17 M19 8.6 L13 17"/><circle cx="12" cy="19" r="1.6"/>
+      </svg>
+      <h2>VARIOMETER</h2>
+    </div>
+    <p class="pdesc">Climb-rate meter (vario) for paragliding and paramotoring</p>
+    <div class="lockwrap">
+      <button type="button" class="inst lockbtn" id="varioLockBtn"><svg aria-hidden="true" width="11" height="12" viewBox="0 0 11 12"><rect x="1.2" y="5.2" width="8.6" height="6" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.2 5.2 V3.6 a2.3 2.3 0 0 1 4.6 0 V5.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg> Install (code required)</button>
+      <esp-web-install-button id="varioBtn" manifest="../manifest_vario.json" hidden>
+        <button slot="activate" class="inst">Install <svg aria-hidden="true" width="9" height="10" viewBox="0 0 8 10"><path d="M1.5 1.5 L6.5 5 L1.5 8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </esp-web-install-button>
+      <dialog class="docdlg" id="varioLockDlg" aria-labelledby="varioLockTitle">
+        <div class="dochead"><h3 id="varioLockTitle">Variometer install code</h3><button class="docx" type="button">Close</button></div>
+        <ol class="reqsteps">
+          <li>Click <b>Request a code by email</b>, add your name and phone number with country code to the email, then send it</li>
+          <li>KungRC will call you back with a 6-digit code</li>
+          <li>Enter the code below <b>on the same device and browser you used for the request</b></li>
+        </ol>
+        <button type="button" class="codego" id="varioReqBtn">Request a code by email</button>
+        <div class="reqbox" id="varioReqBox" hidden>
+          <p class="muted">If no email opens: copy this text and send it to <b>pitak.ttg@gmail.com</b> with your name and phone number</p>
+          <textarea id="varioReqText" readonly rows="4"></textarea>
+          <button type="button" class="docx copybtn" id="varioReqCopy">Copy</button>
+        </div>
+        <form class="codeform" id="varioCodeForm">
+          <label for="varioCode">6-digit code you received by phone</label>
+          <div class="coderow">
+            <input id="varioCode" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" maxlength="6">
+            <button type="submit" class="codego">Unlock</button>
+          </div>
+          <p class="codemsg" id="varioCodeMsg" role="status"></p>
+        </form>
+      </dialog>
+    </div>
+    <div class="meta">
+      <span><b id="varioVer">v…</b></span>
+      <span id="varioDate">Last updated: …</span>
+    </div>
+    <p class="pnote">Sensors: BMP280+AHT20 on CN1 · GPS on P3 · No sensors = automatic DEMO mode</p>
+    <div class="plinks">
+    <button class="doclink" type="button">Features (Variometer)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>Features (Variometer)</h3><button class="docx" type="button">Close</button></div>
+      <p>Buddy Link · XCTrack (BLE) · Rain forecast · Thermal Assistant · GPX/KML flight logging · OTA</p>
+    </dialog>
+    <button class="doclink" type="button">Wiring (Variometer)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>Wiring (Variometer)</h3><button class="docx" type="button">Close</button></div>
+      <table class="pin">
+        <tr><th>Part</th><th>Pin on part</th><th>Connect to board</th></tr>
+        <tr><td rowspan="4">AHT20+BMP280<br>(connector CN1)</td>
+            <td>VCC</td><td>3.3V</td></tr>
+        <tr><td>GND</td><td>GND</td></tr>
+        <tr><td>SDA</td><td>IO27</td></tr>
+        <tr><td>SCL</td><td>IO22</td></tr>
+        <tr><td rowspan="3">GPS ATGM336H<br>(connector P3)</td>
+            <td>TX</td><td>IO35</td></tr>
+        <tr><td>GND</td><td>GND</td></tr>
+        <tr><td>VCC</td><td>3.3V (split from CN1)</td></tr>
+        <tr><td>4Ω speaker</td><td>+ / −</td><td>SPEAK socket (IO26 / GND)</td></tr>
+      </table>
+      <p class="muted warn">Do not use IO21 on P3 (it drives the screen backlight) · The sensor's Grove cable may not match the CN1 pin order — check each wire against the printed labels before you plug it in</p>
+    </dialog>
+    <button class="doclink" type="button">How to use (Variometer)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>How to use (Variometer)</h3><button class="docx" type="button">Close</button></div>
+      <p><b>First start:</b></p>
+      <ol>
+        <li>Power on → Settings page → <b>CALIBRATE</b>, then tap the 4 corner points as they appear (only once)</li>
+        <li>Set the <b>pilot name</b> (shown on the boot screen as By ...) and your home <b>WiFi</b> → tap CHECK UPDATE to get the latest firmware</li>
+        <li>No sensors = automatic DEMO mode · With sensors connected, tap <b>DATA</b> to switch to live data</li>
+      </ol>
+      <p><b>Everyday use:</b> the <b>&lt; / &gt;</b> buttons change pages — Vario (needle plus climb/sink tones, adjustable volume),
+        Thermal (arrow back to the last 5 thermals), Altitude (MAX/MIN altitude alarms), GPS,
+        <b>Back to Takeoff</b> (arrow pointing back to your launch point),
+        <b>Buddy</b> (turn on two units and each shows the other's position + THERMAL), Weather (rain trend),
+        Logger (saves flights to SD — AUTO/MANUAL for both start and stop, can be converted to GPX/KML),
+        Settings (<b>BLE</b> sends data to XCTrack as LK8EX1 — restart after turning it on, BL sets screen brightness)</p>
+      <p class="muted">Buddy and BLE cannot run at the same time (the unit switches for you) · Turn the vario sound off with the VOL button</p>
+    </dialog>
+    </div>
+  </div>
+
+  <!-- LAP TIMER -->
+  <div class="panel lap" id="lap">
+    <div class="pname">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="square">
+        <path d="M6 21 V3 H19 L16 7.5 L19 12 H6"/>
+      </svg>
+      <h2>GPS LAP TIMER</h2>
+    </div>
+    <p class="pdesc">Times laps with GPS gates, with no sensors to place beside the track</p>
+    <esp-web-install-button id="lapBtn" manifest="../manifest_laptimer.json">
+      <button slot="activate" class="inst">Install <svg aria-hidden="true" width="9" height="10" viewBox="0 0 8 10"><path d="M1.5 1.5 L6.5 5 L1.5 8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </esp-web-install-button>
+    <div class="meta">
+      <span><b id="lapVer">v…</b></span>
+      <span id="lapDate">Last updated: …</span>
+    </div>
+    <p class="pnote">GPS on P3 (TX→IO35) · Also connect IO22→GPS RX for 10Hz mode · No GPS = DEMO mode</p>
+    <div class="plinks">
+    <button class="doclink" type="button">Features (Lap Timer)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>Features (Lap Timer)</h3><button class="docx" type="button">Close</button></div>
+      <p>Live Delta · Race Mode · Sector times · Track line map · Race between 2 boards (Rivals) · Web Dashboard · OTA</p>
+    </dialog>
+    <button class="doclink" type="button">Wiring (Lap Timer)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>Wiring (Lap Timer)</h3><button class="docx" type="button">Close</button></div>
+      <table class="pin">
+        <tr><th>Part</th><th>Pin on part</th><th>Connect to board</th></tr>
+        <tr><td rowspan="4">GPS ATGM336H<br>(connector P3)</td>
+            <td>TX</td><td>IO35</td></tr>
+        <tr><td>RX</td><td>IO22 <span class="muted">(optional — enables 10Hz mode, about ~10 times more accurate)</span></td></tr>
+        <tr><td>GND</td><td>GND</td></tr>
+        <tr><td>VCC</td><td>3.3V</td></tr>
+        <tr><td>4Ω speaker</td><td>+ / −</td><td>SPEAK socket (IO26 / GND)</td></tr>
+      </table>
+      <p class="muted warn">Do not use IO21 on P3 (screen backlight) · Without a GPS the unit starts in DEMO mode so you can try it</p>
+    </dialog>
+    <button class="doclink" type="button">How to use (Lap Timer)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>How to use (Lap Timer)</h3><button class="docx" type="button">Close</button></div>
+      <p><b>First start:</b></p>
+      <ol>
+        <li>Settings page (SETUP group) → set <b>WiFi + driver name</b> → CHECK UPDATE</li>
+        <li>Course page → choose track slot 1-3 → stop at the gate's <b>left marker</b> and tap SAVE L →
+          go to the <b>right marker</b> and tap SAVE R (a gate is a line between 2 points and you must pass between them — this stops corner cutting)</li>
+        <li><b>GATE 1 = Start/Finish</b> · Set up to 8 gates for automatic sector times</li>
+      </ol>
+      <p><b>Everyday use:</b> pages are in 3 groups, shown by the header color — <b style="color:var(--c-cnc)">RACE</b>: Lap (live time + Live Delta against your best lap),
+        Sectors, Speed, Map (your driven line) · <b style="color:var(--c-boat)">RESULT</b>: History (last 10 laps, saved permanently), Rivals
+        (2 units race over a radio link and see each other's times live) · <b style="color:var(--c-lap)">SETUP</b>: Course, GPS, Settings
+        (set the <b>number of race laps</b> — you get a summary when they are done)</p>
+      <p class="muted">Web Dashboard: turn on the AP, connect your phone to the WiFi "LapTimer-name" and watch live times in a browser ·
+        Connecting IO22→GPS RX gives 10Hz GPS and about ~10 times more accurate timing · With an SD card, every lap is saved to a file</p>
+    </dialog>
+    </div>
+  </div>
+
+  <!-- AUTOPILOT -->
+  <div class="panel boat" id="boat">
+    <div class="pname">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="square">
+        <path d="M3 14 H21 L17 19 H7 Z"/><path d="M12 14 V4 L17 11"/><path d="M2 21.5 Q6 19.5 9 21.5 T16 21.5 T22 21.5"/>
+      </svg>
+      <h2>AUTOPILOT</h2>
+    </div>
+    <p class="pdesc">GPS autopilot for bait boats, cars and mowers</p>
+    <esp-web-install-button id="boatBtn" manifest="../manifest_boat.json">
+      <button slot="activate" class="inst">Install <svg aria-hidden="true" width="9" height="10" viewBox="0 0 8 10"><path d="M1.5 1.5 L6.5 5 L1.5 8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </esp-web-install-button>
+    <div class="meta">
+      <span><b id="boatVer">v…</b></span>
+      <span id="boatDate">Last updated: …</span>
+    </div>
+    <p class="pnote">Accepts SBUS or CRSF/ELRS radio · Drives servos/ESCs through a PCA9685 · No GPS = DEMO mode with a simulated boat</p>
+    <div class="plinks">
+    <button class="doclink" type="button">Features (Autopilot)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>Features (Autopilot)</h3><button class="docx" type="button">Close</button></div>
+      <p>GOTO · MISSION with bait drops · FIELD mowing rows · ANCHOR · RTH · PID + AUTO TUNE · Web Dashboard · Mission Planner from SD · ELRS/CRSF telemetry · OTA</p>
+    </dialog>
+    <button class="doclink" type="button">Wiring (Autopilot)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>Wiring (Autopilot)</h3><button class="docx" type="button">Close</button></div>
+      <table class="pin">
+        <tr><th>Part</th><th>Pin on part</th><th>Connect to board</th></tr>
+        <tr><td rowspan="4">PCA9685 (servo/ESC driver)<br>+ GY-87 or QMC5883L compass<br>(sharing I²C on CN1)</td>
+            <td>VCC</td><td>3.3V</td></tr>
+        <tr><td>GND</td><td>GND</td></tr>
+        <tr><td>SDA</td><td>IO27</td></tr>
+        <tr><td>SCL</td><td>IO22</td></tr>
+        <tr><td>PCA9685 V+ (servo power)</td><td>V+</td><td>BEC 5V (never power it from the board!)</td></tr>
+        <tr><td rowspan="2">GPS ATGM336H<br>(connector P3)</td>
+            <td>TX</td><td>IO35</td></tr>
+        <tr><td>VCC / GND</td><td>3.3V / GND</td></tr>
+        <tr><td>SBUS receiver</td><td>SBUS out</td><td>IO3 (P1-RX) · power from BEC 5V</td></tr>
+        <tr><td rowspan="2">ELRS/CRSF receiver</td><td>TX</td><td>IO3 (P1-RX)</td></tr>
+        <tr><td>RX</td><td>IO1 (P1-TX) — sends telemetry to the radio's screen</td></tr>
+        <tr><td>Bait hopper servo</td><td>Signal</td><td>PCA9685 CH2</td></tr>
+        <tr><td>4Ω speaker</td><td>+ / −</td><td>SPEAK socket (IO26 / GND)</td></tr>
+      </table>
+      <p class="muted warn">IO1/IO3 are used by the radio — never open Serial Monitor during real use ·
+        SINGLE mode: PCA CH0 = rudder, CH1 = ESC · DUAL mode: CH0/CH1 = left/right motor ·
+        A GY-87 is detected when plugged in (both HMC5883L and QMC5883L work)</p>
+    </dialog>
+    <button class="doclink" type="button">How to use (Autopilot)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>How to use (Autopilot)</h3><button class="docx" type="button">Close</button></div>
+      <p><b>First start:</b></p>
+      <ol>
+        <li>Vehicle page (the last page) → choose <b>PLATFORM</b> BOAT/CAR/MOWER and <b>DRIVE</b>
+          (SERVO+ESC or 2 motors) — only the modes that suit the platform are shown</li>
+        <li>Sensors page → <b>CAL COMPASS</b>, turn the boat/car slowly in a circle for 20 sec →
+          point the bow to true north and tap <b>ALIGN BOW</b></li>
+        <li>RC Monitor page → choose <b>RC:SBUS/CRSF</b> to match your radio (use CRSF for ELRS receivers), <b>3POS/6POS</b> for the mode switch
+          (6POS = turn a knob to reach every mode, hold 3 sec to confirm), <b>FS:</b> what to do when the signal is lost (RTH/ANCHOR/STOP/CONT)</li>
+        <li>Before every trip: wait for a GPS fix, then tap <b>HOME</b> (bottom bar) to set the return point — blue = set</li>
+      </ol>
+      <p><b>Drive modes (MODE button or mode switch — CH5 on SBUS, CH6 on ELRS/CRSF):</b> MANUAL you steer · <b>GOTO</b> goes to the chosen spot, then stops and waits ·
+        <b>MISSION</b> visits every spot in order, opens the bait hopper for 3 sec at spots marked DROP, then returns home ·
+        <b>FIELD</b> (mowing) SPOT1-4 = the four corners of the field, covered in a zigzag at the SWATH width ·
+        CIRCLE goes around a spot · ANCHOR holds position against wind/current · RTH returns home</p>
+      <p><b>Fishing spots:</b> Spots page — at the spot, tap <b>SAVE</b> to store the position, tap a name = GOTO target, DROP button = bait drop spot ·
+        <b>PID:</b> Settings → <b>AUTO TUNE</b> in open, calm water (10 sec countdown, then the boat weaves by itself and calculates the values), or TUNE PID to edit by hand</p>
+      <p class="muted"><b>Web Dashboard:</b> Settings → WEB DASHBOARD → connect your phone to the WiFi "KungRC-AUTOPILOT"
+        (password 12345678) and open 192.168.4.1 = live map + change mode/choose a spot/set HOME from your phone ·
+        <b>SD Card:</b> automatic trip logs, unlimited spots in spots.csv, mission plan in mission.csv
+        (one line each: lat,lon,GO/DROP/HOLD,seconds), config backup · ELRS sends telemetry to the radio's screen</p>
+      <p class="muted warn"><b>ELRS (v2.4.0 and later):</b> CH5 is the ELRS Arm channel: DISARM stops the motor in MANUAL mode (signal loss still runs the failsafe you set) ·
+        Move the mode switch on your radio to CH6 · The RC page shows LQ and beeps when LQ is below 30% · Check wiring and channels with ELRS Checker before fitting it in the boat</p>
+    </dialog>
+    </div>
+  </div>
+
+  <!-- CNC PENDANT -->
+  <div class="panel cnc" id="cnc">
+    <div class="pname">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="square">
+        <path d="M8 3 H16 V8 L12 13 L8 8 Z"/><path d="M12 13 V18"/><path d="M5 21 H19 M12 18 L10 21 M12 18 L14 21"/>
+      </svg>
+      <h2>CNC PENDANT</h2>
+    </div>
+    <p class="pdesc">Touchscreen control for GRBL CNC machines (3018 and similar), no computer needed</p>
+    <esp-web-install-button id="cncBtn" manifest="../manifest_cnc.json">
+      <button slot="activate" class="inst">Install <svg aria-hidden="true" width="9" height="10" viewBox="0 0 8 10"><path d="M1.5 1.5 L6.5 5 L1.5 8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </esp-web-install-button>
+    <div class="meta">
+      <span><b id="cncVer">v…</b></span>
+      <span id="cncDate">Last updated: …</span>
+    </div>
+    <p class="pnote">No CNC connected = DEMO mode with a simulated GRBL, ready to try</p>
+    <div class="plinks">
+    <button class="doclink" type="button">Features (CNC Pendant)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>Features (CNC Pendant)</h3><button class="docx" type="button">Close</button></div>
+      <p>Live DRO position · Touchscreen jog · Automatic Z-Probe zero · SET/GO HOME · Run jobs from the SD card · G-code upload over WiFi · Job time summary · HOLD/RESUME · Feed override · OTA</p>
+    </dialog>
+    <button class="doclink" type="button">Wiring (CNC Pendant)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>Wiring (CNC Pendant)</h3><button class="docx" type="button">Close</button></div>
+      <table class="pin">
+        <tr><th>GRBL board (offline port)</th><th>Connect to CYD (P1)</th></tr>
+        <tr><td>RX</td><td>IO1 (P1-TX)</td></tr>
+        <tr><td>TX</td><td>IO3 (P1-RX) <b>through an R1k/R2k voltage divider</b> (GRBL uses 5V logic)
+          — or a tidier <b>NA077</b> module (see the parts table below)</td></tr>
+        <tr><td>GND</td><td>GND</td></tr>
+        <tr><td>5V</td><td>VIN (the CNC board can power the screen)</td></tr>
+      </table>
+      <p class="muted warn">Use the GRBL board's offline controller port — unplug the computer's USB cable from the CNC machine first ·
+        115200 baud · When the screen powers on, GRBL may receive a short burst of junk text from the ESP32 boot ROM. It has no effect</p>
+    </dialog>
+    <button class="doclink" type="button">How to use (CNC Pendant)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>How to use (CNC Pendant)</h3><button class="docx" type="button">Close</button></div>
+      <p><b>First start:</b> Settings → WIFI SETUP + CHECK UPDATE · Wrong screen colors → tap COLORS on the Display page ·
+        Sending files to the card: <b>Upload</b> page → START WIFI UPLOAD → connect your computer/phone to the WiFi <b>KungRC-CNC</b>
+        (password 12345678) → open <b>http://192.168.4.1</b> (or take the card out and copy files on a computer)</p>
+      <p><b>5 steps to start a job (first job of the day)</b> — in the same order as the buttons on the Tools page, top to bottom:</p>
+      <ol>
+        <li><b>SET HOME</b> — power on, jog the head to where you like to park it (rear corner, raised high) →
+          on the Tools page tap <b>1. SET HOME</b> to store it permanently as the return point (only once)</li>
+        <li><b>Jog + ZERO</b> — clamp the workpiece, fit the bit → on the Jog page move the tip of the bit to
+          <b>the origin you set in Fusion/CAM</b> (corner or center of the workpiece — it must be exactly the same point,
+          lower STEP to 0.1 when close) → tap <b>ZERO</b></li>
+        <li><b>Z-PROBE</b> — put the probe plate on the work surface and clip the lead to the bit → on Tools tap
+          <b>3. Z-PROBE</b> → PROBE → the head finds the surface and sets Z0 (minus the plate thickness set in PLATE)
+          → <b>remove the plate and clip!</b> · No plate: use the paper method, lower Z by 0.1 at a time until the paper drags, then ZERO</li>
+        <li><b>RAISE Z +15</b> — lift the head clear of the workpiece before starting</li>
+        <li><b>RUN</b> — on the Files page tap a file → <b>RUN</b> (the file starts the spindle) —
+          <b>watch the first minute</b> with a finger ready on the middle button (HOLD) · When cutting ends you see JOB DONE and hear a sound,
+          then the head returns to the SET HOME point by itself</li>
+      </ol>
+      <p class="muted">Set Z again after changing the bit or the workpiece (XY is not needed if the work has not moved) ·
+        DRO: HOLD pauses · UNLK clears ALARM · HOME returns to the SET HOME point ·
+        Feed ±10% while cutting in Settings · Spindle speed S1000-12000 in Tools ·
+        The DRO page explains error/ALARM codes in words</p>
+    </dialog>
+    </div>
+  </div>
+
+  <!-- ROTARY INDEXER -->
+  <div class="panel rotary" id="rotary">
+    <div class="pname">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="square">
+        <circle cx="12" cy="12" r="8"/><path d="M12 4 V7 M20 12 H17 M12 20 V17 M4 12 H7"/><path d="M15 6 L18.5 4.5 L17 8"/>
+      </svg>
+      <h2>ROTARY INDEXER</h2>
+    </div>
+    <p class="pdesc">Turntable that moves a stepper motor by exact angles — for CNC work or 360° product photos</p>
+    <esp-web-install-button id="rotaryBtn" manifest="../manifest_rotary.json">
+      <button slot="activate" class="inst">Install <svg aria-hidden="true" width="9" height="10" viewBox="0 0 8 10"><path d="M1.5 1.5 L6.5 5 L1.5 8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </esp-web-install-button>
+    <div class="meta">
+      <span><b id="rotaryVer">v…</b></span>
+      <span id="rotaryDate">Last updated: …</span>
+    </div>
+    <p class="pnote">You can try the screens before connecting a motor (rotate commands simply do nothing)</p>
+    <div class="plinks">
+    <button class="doclink" type="button">Features (Rotary Indexer)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>Features (Rotary Indexer)</h3><button class="docx" type="button">Close</button></div>
+      <p>Rotate to any angle · Divide a circle into N positions and step to the next with one button · Absolute steps, so no angle error builds up · Speed ramp prevents lost steps · OTA</p>
+    </dialog>
+    <button class="doclink" type="button">Wiring (Rotary Indexer)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>Wiring (Rotary Indexer)</h3><button class="docx" type="button">Close</button></div>
+      <table class="pin">
+        <tr><th>Driver</th><th>Connect to</th></tr>
+        <tr><td>STEP</td><td>CYD <b>IO27</b> (CN1)</td></tr>
+        <tr><td>DIR</td><td>CYD <b>IO22</b> (CN1)</td></tr>
+        <tr><td>EN</td><td><b>Permanently to GND</b> — keeps the motor holding the table against cutting force</td></tr>
+        <tr><td>MS1/MS2/MS3</td><td>All three HIGH = microstep 1/16 (matches the default on screen)</td></tr>
+        <tr><td>VMOT + GND</td><td>12V motor supply + <b>100µF capacitor across it, close to the driver</b></td></tr>
+        <tr><td>VDD + GND</td><td>3.3V from the CYD (logic) · all GND connected together</td></tr>
+        <tr><td>1A 1B 2A 2B</td><td>NEMA17 coils (the two wires of one coil measure ~2-3Ω)</td></tr>
+      </table>
+      <p class="muted warn">Before real use, adjust Vref on the driver to limit the current to the motor's rating, or it will get very hot</p>
+    </dialog>
+    <button class="doclink" type="button">How to use (Rotary Indexer)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>How to use (Rotary Indexer)</h3><button class="docx" type="button">Close</button></div>
+      <ol>
+        <li><b>Settings</b> — set up the motor the first time: STEPS/REV (NEMA17 = 200), microstep to match the jumpers,
+          GEAR ratio (direct drive = 1), SPEED in degrees/second · Enter values on the NUM PAD. They are saved permanently</li>
+        <li><b>Rotary</b> — jog with &lt; &gt; (STEP cycles 0.1-90°) · At your reference point tap
+          <b>ZERO HERE</b> · <b>GO TO</b> lets you type a target angle</li>
+        <li><b>Divide</b> — set N positions (a 12-tooth gear = 12) → tap <b>NEXT</b> for each one.
+          It always moves in one direction (avoids backlash) and no angle error builds up, however many turns</li>
+        <li>Middle button in the bottom bar = <b>emergency STOP</b> while rotating · Wrong screen colors → tap COLORS on the Display page</li>
+      </ol>
+    </dialog>
+    </div>
+  </div>
+
+
+  <!-- HUD NAV -->
+  <div class="panel hud" id="hud">
+    <div class="pname">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="square">
+        <path d="M3 16 Q12 11 21 16"/><path d="M3 16 V20 M21 16 V20"/>
+        <path d="M12 3 V9 M12 3 L9 6 M12 3 L15 6"/>
+      </svg>
+      <h2>HUD NAV</h2>
+    </div>
+    <p class="pdesc">Google Maps directions reflected on your windshield: turn icon + distance to the turn</p>
+    <esp-web-install-button id="hudBtn" manifest="../manifest_hud.json">
+      <button slot="activate" class="inst">Install <svg aria-hidden="true" width="9" height="10" viewBox="0 0 8 10"><path d="M1.5 1.5 L6.5 5 L1.5 8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </esp-web-install-button>
+    <div class="meta">
+      <span><b id="hudVer">v…</b></span>
+      <span id="hudDate">Last updated: …</span>
+    </div>
+    <p class="pnote">Bare board + USB power from the car, no sensors · Android only (does not work with iPhone)</p>
+    <div class="plinks">
+    <button class="doclink" type="button">Features (HUD NAV)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>Features (HUD NAV)</h3><button class="docx" type="button">Close</button></div>
+      <p>Receives Google Maps directions through the <b>KungRC HUD Link</b> app (BLE, Android only) · Turn arrow + distance to the turn + ETA + clock + instruction bar in Thai ·
+        Green/amber/white display · Direct-view mode for daytime · 180° screen rotation (moves the USB cable to the other side) · DEMO with 13 arrows, no phone needed · OTA</p>
+    </dialog>
+    <button class="doclink" type="button">Installation and phone setup (HUD NAV)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>Installation and phone setup (HUD NAV)</h3><button class="docx" type="button">Close</button></div>
+      <ol>
+        <li>Flash the firmware with the button above → power on, the screen starts in DEMO mode and cycles through the arrows</li>
+        <li>Install the <b>KungRC HUD Link</b> app on an Android phone (not available for public download yet)</li>
+        <li>In the app, which is in Thai: tap <b lang="th">เปิดสิทธิ์อ่านการแจ้งเตือน</b> (allow notification access) → tap <b lang="th">ค้นหาบอร์ด HUD</b> (find HUD board) and allow Bluetooth →
+          the app remembers the board and reconnects whenever the board is on</li>
+        <li>Start navigation in Google Maps, then send Maps to the background or turn the phone screen off →
+          the arrow, distance, ETA and Thai instructions appear by themselves (Maps only sends data while it is in the background)</li>
+        <li>Lay the screen flat on the dashboard facing up and turn on <b>MIRROR</b> in Settings (tap the screen once) →
+          the reflection on the glass reads the right way round · In bright sun you can switch to direct view ·
+          USB cable on the wrong side? Tap <b>ROTATE</b></li>
+      </ol>
+      <p class="muted">Display color: tap HUD: GREEN/AMBER/WHITE in Settings · Clear HUD film on the windshield makes the picture much sharper ·
+        Distance appears only near a turn (further away the screen shows "--", as sent by Maps)</p>
+    </dialog>
+    </div>
+  </div>
+
+  <!-- ELRS CHECKER -->
+  <div class="panel chk" id="checker">
+    <div class="pname">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="square">
+        <path d="M4 13 H20 V21 H4 Z"/><path d="M8 13 V5"/><path d="M11.5 4 Q14 6.5 11.5 9 M14.5 2 Q19 6.5 14.5 11"/>
+        <path d="M9 17.5 L11 19 L15 15.5"/>
+      </svg>
+      <h2>ELRS CHECKER</h2>
+    </div>
+    <p class="pdesc">Checks every channel from an ExpressLRS receiver, so you can test a model file on the bench before fitting it</p>
+    <esp-web-install-button id="chkBtn" manifest="../manifest_checker.json">
+      <button slot="activate" class="inst">Install <svg aria-hidden="true" width="9" height="10" viewBox="0 0 8 10"><path d="M1.5 1.5 L6.5 5 L1.5 8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </esp-web-install-button>
+    <div class="meta">
+      <span><b id="chkVer">v…</b></span>
+      <span id="chkDate">Last updated: …</span>
+    </div>
+    <p class="pnote">Board + ELRS receiver, 4 wires · No model, motor or propeller needed</p>
+    <div class="plinks">
+    <button class="doclink" type="button">Features (ELRS Checker)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>Features (ELRS Checker)</h3><button class="docx" type="button">Close</button></div>
+      <p>Reads CRSF directly from the ELRS receiver · CH page: 16 channels as bars + µs values + marks for the lowest/highest value reached (to check end points) ·
+        CH5 shows the ELRS ARM state in color · LINK page: LQ, RSSI, SNR, active antenna, transmit power, frames per second, bad frames ·
+        Detects FAILSAFE and how long the link was lost · Sends <b>CHECKER</b> to the FM field on the radio = the telemetry path works · Sounds for ARM and FAILSAFE ·
+        180° screen rotation · OTA</p>
+      <p class="muted">Use it with <a href="https://wizard.kungrc.dev" target="_blank">Radiomaster Wizard</a>: export a model file, load it on the radio, then move every switch and check that the channels match the wizard's summary</p>
+    </dialog>
+    <button class="doclink" type="button">Wiring (ELRS Checker)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>Wiring (ELRS Checker)</h3><button class="docx" type="button">Close</button></div>
+      <table class="pin">
+        <tr><th>ELRS receiver</th><th>Connect to board (P1 connector)</th></tr>
+        <tr><td>TX</td><td>IO3 (RX)</td></tr>
+        <tr><td>RX</td><td>IO1 (TX)</td></tr>
+        <tr><td>5V</td><td>5V</td></tr>
+        <tr><td>GND</td><td>GND</td></tr>
+      </table>
+      <p class="muted warn">The receiver protocol must be CRSF 420000 (the ELRS default), not SBUS ·
+        TX and RX are crossed · The cable used for Autopilot works here as it is</p>
+    </dialog>
+    <button class="doclink" type="button">How to use (ELRS Checker)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>How to use (ELRS Checker)</h3><button class="docx" type="button">Close</button></div>
+      <ol>
+        <li>Connect the receiver as in the table, turn on the radio and bind until the receiver LED stays on — the top right of the screen changes from <b>NO RX</b> to <b>LQ</b></li>
+        <li><b>CH</b> page: move every stick, switch and knob and check that the intended channel moves · Tap <b>RST</b> to restart the lowest/highest marks</li>
+        <li>CH5 is the ELRS Arm channel: green = ARM, red = DISARM · Hybrid/Wide mode sends only two values on CH5, so a three-position switch does not work on CH5</li>
+        <li>Turn the radio off: the screen must show <b>FAILSAFE</b> with a long tone · Turn it back on and the link must recover by itself</li>
+        <li>The FM field on the radio shows <b>CHECKER</b> = telemetry reaches the radio (if not, check that Telem Ratio is not set to Off or Race)</li>
+      </ol>
+      <p class="muted">The screen shows <b>BAD DATA</b> = data arrives but cannot be read: check that the receiver is set to CRSF 420000 and TX/RX are not swapped</p>
+    </dialog>
+    </div>
+  </div>
+
+  <!-- LIPO DOCTOR -->
+  <div class="panel lipo" id="lipo">
+    <div class="pname">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="square">
+        <path d="M2 7 H19 V17 H2 Z"/><path d="M22 10 V14"/><path d="M5 12 H8 L9.5 9 L11.5 15 L13 12 H16"/>
+      </svg>
+      <h2>LIPO DOCTOR</h2>
+    </div>
+    <p class="pdesc">Discharges and tests 2–6S lithium and NiMH / NiCd / lead batteries: storage voltage, capacity, IR and a grade for each pack. Screen in Thai or English</p>
+    <esp-web-install-button id="lipoBtn" manifest="../manifest_lipo.json">
+      <button slot="activate" class="inst">Install <svg aria-hidden="true" width="9" height="10" viewBox="0 0 8 10"><path d="M1.5 1.5 L6.5 5 L1.5 8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </esp-web-install-button>
+    <div class="meta">
+      <span><b id="lipoVer">v…</b></span>
+      <span id="lipoDate">Last updated: …</span>
+    </div>
+    <p class="pnote">Needs the KungRC LiPo Doctor add-on board (not on sale yet) · Does not work on a bare CYD</p>
+    <div class="plinks">
+    <button class="doclink" type="button">Features (LiPo Doctor)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>Features (LiPo Doctor)</h3><button class="docx" type="button">Close</button></div>
+      <p>LiPo, LiHV, Li-ion and LiFePO4 batteries, 2–6S (cells counted automatically from the balance lead) ·
+        <b>STORAGE</b> discharges to storage voltage and balances the cells · <b>CAPACITY</b> measures real capacity in mAh and Wh ·
+        <b>CHECK</b> shows every cell voltage · <b>IR</b> measures internal resistance per cell and for the whole pack · <b>BALANCE</b> only balances the cells ·
+        NiMH / NiCd / lead (no balance lead, set the cell count yourself) work with CAPACITY, IR and CHECK ·
+        Remembers 50 packs (rated capacity, name, first IR reading), grades them A/B/C and keeps history on the SD card ·
+        Discharge current 0.5–3 A, up to 30 W · Voltage, current and temperature graphs · CSV log on the SD card for every job ·
+        Telegram messages at the start, during and at the end of a job (with the CSV file) including the pack name, and status on request with <code>/status</code> ·
+        Optional automatic storage when a battery is plugged in (10 sec countdown, can be cancelled) · Phone web page (in Thai) with live values, STOP and grade limits ·
+        Screen in Thai or English · OTA</p>
+      <p class="muted warn">The add-on board cuts the load by itself, without waiting for the firmware, if the CYD hangs for more than 2 sec or the heatsink goes above 80 °C ·
+        There is a STOP button on the board · If the battery type you choose does not match the actual voltage, the unit warns you and does not start</p>
+    </dialog>
+    <button class="doclink" type="button">Wiring (LiPo Doctor)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>Wiring (LiPo Doctor)</h3><button class="docx" type="button">Close</button></div>
+      <table class="pin">
+        <tr><th>Add-on board</th><th>Connect to CYD board</th></tr>
+        <tr><td>J8, 4 wires</td><td>CN1: 3.3V · IO27 (SDA) · IO22 (SCL) · GND</td></tr>
+        <tr><td>J7, 4 wires</td><td>P1: 5V · GND</td></tr>
+        <tr><td>8 Ω speaker or passive buzzer (optional)</td><td>SPEAK (JST 1.25 mm, 2 pins, IO26)</td></tr>
+      </table>
+      <p>Battery: main lead to XT60 · balance lead to the JST-XH 6S socket (2S–5S batteries need an adapter lead, pin 1 = B−) ·
+        The add-on board supplies 5V to the CYD through P1 from the battery under test (the TX/RX pins of P1 are not used)</p>
+      <p>Sounds: plug a small speaker or passive buzzer into the CYD's SPEAK socket (it has a built-in amplifier) ·
+        Button taps tick · A high tone means the job is done · A long low tone means a fault · Active buzzers do not work well because they only make one pitch</p>
+      <p class="muted">The add-on board stacks under the CYD and uses the same mounting holes as the CYD Power Pack · If the battery is too low to start the board, plug USB into the CYD</p>
+    </dialog>
+    <button class="doclink" type="button">How to use (LiPo Doctor)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>How to use (LiPo Doctor)</h3><button class="docx" type="button">Close</button></div>
+      <p data-en-only><b>Switch the screen to English first.</b> It starts in Thai. Tap the mode button at the bottom left until it reads <b lang="th">ตั้งค่า</b> (setup), then tap <b lang="th">ภาษา: ไทย</b> (language) at the top.</p>
+      <ol>
+        <li>Fit the add-on board under the CYD, connect the CN1 and P1 cables, then install the firmware with the button above</li>
+        <li>The first time, calibrate against a multimeter over Serial 115200: <code>CAL TAP</code> · <code>CAL V</code> · <code>CAL I</code>
+          then <code>SAVE</code> (values are stored on the add-on board; the screen shows "Not calibrated" until you do this)</li>
+        <li>Tap <b>PACK</b> at the top left to choose a pack number, then set its rated capacity and name (you can also leave the pack unset)</li>
+        <li>Plug in XT60 and the balance lead. The cell count appears by itself · Use the bottom row to choose mode, battery type and current, then tap <b>START</b></li>
+        <li>While running, the left button switches to the graph · the right button is <b>STOP</b> · When finished, the screen shows the grade · CSV files are in the <code>/lipo</code> folder on the SD card</li>
+        <li><b>SETUP</b> mode: WIFI SETUP (remembers 5 networks and joins the strongest) · WEB: scan the QR code to join the unit's WiFi and open its web page.
+          Set Telegram and grade limits there · CHECK UPDATE looks for a new version · LANGUAGE Thai/EN · AUTO STORAGE on/off</li>
+      </ol>
+      <p class="muted">Telegram needs a bot token from @BotFather and a chat id from @userinfobot</p>
+    </dialog>
+    </div>
+  </div>
+
+  <!-- ENGINE HOUR -->
+  <div class="panel hour" id="hour">
+    <div class="pname">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="square">
+        <circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5 V13.5 L14.8 15.3"/><path d="M9.5 2.5 H14.5"/><path d="M12 2.5 V6"/>
+      </svg>
+      <h2>ENGINE HOUR</h2>
+    </div>
+    <p class="pdesc">Counts engine hours from key-on, reminds you to change the oil and backs up to an SD card. Screen in Thai or English</p>
+    <esp-web-install-button id="hourBtn" manifest="../manifest_hour.json">
+      <button slot="activate" class="inst">Install <svg aria-hidden="true" width="9" height="10" viewBox="0 0 8 10"><path d="M1.5 1.5 L6.5 5 L1.5 8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </esp-web-install-button>
+    <div class="meta">
+      <span><b id="hourVer">v…</b></span>
+      <span id="hourDate">Last updated: …</span>
+    </div>
+    <p class="pnote">Power from the ignition switch through a 12V→USB adapter · No extra sensors</p>
+    <div class="plinks">
+    <button class="doclink" type="button">Features (Engine Hour)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>Features (Engine Hour)</h3><button class="docx" type="button">Close</button></div>
+      <p>Starts counting as soon as the board has power · The main page shows total hours, minutes and the time of this run ·
+        Saves every 10 seconds, so a sudden power cut loses 10 seconds at most ·
+        <b>Oil change reminder</b> at the hours you set (the number turns red and it beeps when due) ·
+        <b>4-digit PIN lock</b> stops others changing the hours · Resetting always asks you to type Yes ·
+        <b>SD card backup</b> every 10 minutes, so you can move the card to a new board and restore ·
+        4 brightness levels · 180° screen flip to move the cable side · Thai/English screen · OTA</p>
+    </dialog>
+    <button class="doclink" type="button">Wiring (Engine Hour)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>Wiring (Engine Hour)</h3><button class="docx" type="button">Close</button></div>
+      <table class="pin">
+        <tr><th>Part</th><th>Connect to CYD board</th></tr>
+        <tr><td>12V→USB 5V adapter (wired after the ignition switch)</td><td>The board's USB port</td></tr>
+        <tr><td>microSD card (optional, recommended)</td><td>Card slot on the board</td></tr>
+        <tr><td>Small 4Ω speaker (optional)</td><td>SPEAK socket (IO26 / GND)</td></tr>
+      </table>
+      <p class="muted warn">Use a car adapter with surge protection · Starting the engine may drop the voltage and restart the board. The counted hours are not lost</p>
+    </dialog>
+    <button class="doclink" type="button">How to use (Engine Hour)</button>
+    <dialog class="docdlg">
+      <div class="dochead"><h3>How to use (Engine Hour)</h3><button class="docx" type="button">Close</button></div>
+      <p data-en-only><b>Switch the screen to English first.</b> It starts in Thai. Tap &gt; twice to reach <b lang="th">ตั้งค่า</b> (settings), then tap <b lang="th">ภาษา: ไทย</b> (language) in the right column.</p>
+      <ol>
+        <li>On the <b>Settings</b> page tap <b>SET HOURS</b>, enter the hours from your old meter (for example 1234.5), then tap YES</li>
+        <li>On the <b>Service</b> page set the oil interval (for example every 100 h) · After an oil change tap <b>OIL CHANGED</b></li>
+        <li>If other people use the machine, set a <b>PIN LOCK</b> on the Service page (a forgotten PIN can be cleared over USB)</li>
+        <li>Leave the SD card in the unit · If the board fails, move the card to a new board, install the firmware and tap <b>SD RESTORE</b></li>
+        <li>Set up WiFi on the Settings page, then tap <b>CHECK UPDATE (OTA)</b> to get new versions</li>
+      </ol>
+      <p class="muted">The main page has no buttons, so you cannot change anything by accident · Use &lt; / &gt; at the bottom to change pages</p>
+    </dialog>
+    </div>
+  </div>
+
+</div><!-- /panels -->
+
+<section id="pinout">
+  <div class="shead"><h2>CYD board pinout</h2>
+    <span class="thai">Full version, for every project</span></div>
+  <div class="frame">
+    <p class="muted" style="margin-top:0">The same for every project — the expansion points (Expansion IO1/IO2)
+      are the P3 and CN1 connectors named in the wiring tables above</p>
+    <img src="../cyd_pinout.jpg" alt="ESP32-2432S028R (CYD) board pinout"
+         style="width:100%;height:auto;border:1px solid var(--rule);border-radius:4px;background:#fff;display:block">
+  </div>
+</section>
+
+<section id="shop">
+  <div class="shead"><h2>Parts</h2>
+    <span class="thai">Recommended shops (Shopee Thailand)</span></div>
+  <div class="support"><strong>Support KungRC — buy through the SHOPEE links in this table</strong>
+    <ul><li>You pay the same price</li><li>The shop pays us a referral fee, which funds the next free firmware</li><li>Ships from within Thailand, chosen for good reviews and high sales</li></ul></div>
+  <div class="tablewrap">
+  <table class="shop">
+    <tr><th>Part</th><th>Used with</th><th></th></tr>
+    <tr>
+      <td><b>ESP32 CYD 2.8" TFT touchscreen board</b><br>
+        <span class="muted">The main unit — required</span></td>
+      <td><span class="use u-vario">VARIO</span><span class="use u-lap">LAP</span><span class="use u-boat">BOAT</span><span class="use u-cnc">CNC</span><span class="use u-rotary">ROTARY</span><span class="use u-hud">HUD</span><span class="use u-chk">ELRS</span><span class="use u-lipo">LIPO</span><span class="use u-hour">HOUR</span></td>
+      <td><a href="https://s.shopee.co.th/5foDlJPUiU?share_channel_code=6" target="_blank">SHOPEE ↗</a><br>
+          <a href="https://s.shopee.co.th/40g0IqAmN3?share_channel_code=6" target="_blank">Other shop ↗</a></td>
+    </tr>
+    <tr>
+      <td><b>PCA9685 16-Channel PWM Servo Driver</b><br>
+        <span class="muted">Drives rudder/ESC/bait hopper servo · I²C on CN1 · The heart of Autopilot</span></td>
+      <td><span class="use u-boat">BOAT</span></td>
+      <td><a href="https://s.shopee.co.th/2qU2uZvdZ5?share_channel_code=6" target="_blank">SHOPEE ↗</a></td>
+    </tr>
+    <tr>
+      <td><b>GY-87 (MPU6050 + compass + BMP180)</b><br>
+        <span class="muted">Navigation compass + IMU · I²C on CN1 · <b>Choose GY-87</b> in the shop's options · Detected by the firmware</span></td>
+      <td><span class="use u-boat">BOAT</span></td>
+      <td><a href="https://s.shopee.co.th/20uvv0VVUe?share_channel_code=6" target="_blank">SHOPEE ↗</a></td>
+    </tr>
+    <tr>
+      <td><b>GPS ATGM336H (GPS+BeiDou) with EEPROM</b><br>
+        <span class="muted">Connects to P3: TX→IO35 · Required for Lap Timer and Autopilot / optional for Variometer</span></td>
+      <td><span class="use u-vario">VARIO</span><span class="use u-lap">LAP</span><span class="use u-boat">BOAT</span></td>
+      <td><a href="https://s.shopee.co.th/2qU2NIbutt?share_channel_code=6" target="_blank">SHOPEE ↗</a></td>
+    </tr>
+    <tr>
+      <td><b>AHT20 + BMP280 sensor</b><br>
+        <span class="muted">Temperature/humidity/pressure · Connects to CN1 (I²C) · The heart of Variometer</span></td>
+      <td><span class="use u-vario">VARIO</span></td>
+      <td><a href="https://s.shopee.co.th/7KwRjbF1ne?share_channel_code=6" target="_blank">SHOPEE ↗</a></td>
+    </tr>
+    <tr>
+      <td><b>Small speaker 4Ω 3W (35×25mm)</b><br>
+        <span class="muted">Vario tones / lap beeps / mode alerts · Plugs into SPEAK · Matches the board's audio circuit (4Ω)</span></td>
+      <td><span class="use u-vario">VARIO</span><span class="use u-lap">LAP</span><span class="use u-boat">BOAT</span></td>
+      <td><a href="https://s.shopee.co.th/8Kp0agCj0Q?share_channel_code=6" target="_blank">SHOPEE ↗</a></td>
+    </tr>
+    <tr>
+      <td><b>Molex MX1.25 2P cable, 100mm</b><br>
+        <span class="muted">Connects the speaker to the SPEAK socket</span></td>
+      <td><span class="use u-vario">VARIO</span><span class="use u-lap">LAP</span><span class="use u-boat">BOAT</span></td>
+      <td><a href="https://s.shopee.co.th/8plFbdmxAY?share_channel_code=6" target="_blank">SHOPEE ↗</a></td>
+    </tr>
+    <tr>
+      <td><b>JST 1.25mm male-female 4P cable, 15cm (5 pairs)</b><br>
+        <span class="muted">For sensors on CN1 and GPS on P3</span></td>
+      <td><span class="use u-vario">VARIO</span><span class="use u-lap">LAP</span><span class="use u-boat">BOAT</span></td>
+      <td><a href="https://s.shopee.co.th/3g39RUrmBv?share_channel_code=6" target="_blank">SHOPEE ↗</a></td>
+    </tr>
+    <tr>
+      <td><b>KS UBEC 5V (low-noise RF filter)</b><br>
+        <span class="muted">Powers the PCA9685 + rudder/bait hopper servos · The 3A version is enough ·
+          Low noise, does not disturb GPS/compass · Never draw servo power directly from the CYD board</span></td>
+      <td><span class="use u-boat">BOAT</span></td>
+      <td><a href="https://s.shopee.co.th/9V0xznoO02?share_channel_code=6" target="_blank">SHOPEE ↗</a></td>
+    </tr>
+    <tr>
+      <td><b>NA077 Logic Level Converter 2 Channel 3.3V↔5V</b><br>
+        <span class="muted">Converts signals between the screen (3.3V) ↔ GRBL board (5V), replacing the R1k/R2k resistor divider ·
+          Chan1 alone covers both directions · The LV pin must connect to 3.3V from the screen's CN1</span></td>
+      <td><span class="use u-cnc">CNC</span></td>
+      <td><a href="https://s.shopee.co.th/4qFJb8hR7V" target="_blank">SHOPEE ↗</a></td>
+    </tr>
+    <tr>
+      <td><b>microSD card SanDisk Ultra 32GB</b><br>
+        <span class="muted">Flight logs / lap history / CNC job files / engine hour backup / battery CSV · 32GB is enough (format as FAT32)</span></td>
+      <td><span class="use u-vario">VARIO</span><span class="use u-lap">LAP</span><span class="use u-cnc">CNC</span><span class="use u-hour">HOUR</span><span class="use u-lipo">LIPO</span></td>
+      <td><a href="https://s.shopee.co.th/5VXempV29M" target="_blank">SHOPEE ↗</a></td>
+    </tr>
+    <tr>
+      <td><b>ELRS 2.4GHz receiver (ExpressLRS, UART)</b><br>
+        <span class="muted">Connects to P1, outputs CRSF · For Autopilot and ELRS Checker · Bind it to your radio first</span></td>
+      <td><span class="use u-boat">BOAT</span><span class="use u-chk">ELRS</span></td>
+      <td><a href="https://s.shopee.co.th/3LTACpIeLq" target="_blank">SHOPEE ↗</a></td>
+    </tr>
+    <tr>
+      <td><b>MG996R metal-gear servo</b><br>
+        <span class="muted">Opens the bait hopper · PCA9685 CH2 · Powered from the UBEC, not from the board</span></td>
+      <td><span class="use u-boat">BOAT</span></td>
+      <td><a href="https://s.shopee.co.th/3VmaP8I10t" target="_blank">SHOPEE ↗</a></td>
+    </tr>
+    <tr>
+      <td><b>A4988 stepper driver + heatsink</b><br>
+        <span class="muted">Drives the turntable's NEMA17 · Adjust Vref before use · Put a 100µF capacitor across VMOT</span></td>
+      <td><span class="use u-rotary">ROTARY</span></td>
+      <td><a href="https://s.shopee.co.th/4B2HCMFTex" target="_blank">SHOPEE ↗</a></td>
+    </tr>
+    <tr>
+      <td><b>NEMA17 17HS4401S stepper motor</b><br>
+        <span class="muted">Motor for the Rotary Indexer turntable · 1.7A per phase</span></td>
+      <td><span class="use u-rotary">ROTARY</span></td>
+      <td><a href="https://s.shopee.co.th/3g60bRHNfs" target="_blank">SHOPEE ↗</a></td>
+    </tr>
+    <tr>
+      <td><b>12V 2A adapter, 5.5×2.5 DC plug</b><br>
+        <span class="muted">Motor supply for the turntable (VMOT) · The CYD uses separate USB power</span></td>
+      <td><span class="use u-rotary">ROTARY</span></td>
+      <td><a href="https://s.shopee.co.th/3qPQnkGkKv" target="_blank">SHOPEE ↗</a></td>
+    </tr>
+    <tr>
+      <td><b>UGREEN car charger (USB)</b><br>
+        <span class="muted">5V for the screen in a car · Wire it after the ignition switch so the screen follows the key · Brand with surge protection</span></td>
+      <td><span class="use u-hud">HUD</span><span class="use u-hour">HOUR</span></td>
+      <td><a href="https://s.shopee.co.th/6L6lmMRrSV" target="_blank">SHOPEE ↗</a></td>
+    </tr>
+  </table>
+  </div>
+</section>
+
+<section id="case">
+  <div class="shead"><h2>3D printed case</h2>
+    <span class="thai">Free files on Printables</span></div>
+  <div class="frame">
+    <p class="muted" style="margin-top:0">STL files for the ESP32-2432S028R board — fit every project</p>
+    <ul style="margin:6px 0 0 18px;padding:0">
+      <li><a href="https://www.printables.com/tag/cyd" target="_blank">All models tagged "cyd"</a> — many designs to choose from</li>
+      <li><a href="https://www.printables.com/model/793451-esp32-2432s028-usb-c-module-case-cheap-yellow-disp" target="_blank">USB-C Module Case</a></li>
+      <li><a href="https://www.printables.com/model/685845-enclosure-for-sunton-esp32-2432s028r-cheap-yellow-" target="_blank">Enclosure for Sunton ESP32-2432S028R</a></li>
+      <li><a href="https://www.printables.com/model/840199-case-for-esp32-2432s028r-aka-cheap-yellow-display" target="_blank">Case for ESP32-2432S028R</a></li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p>After the first install: set up WiFi on the unit's Settings page, then get later versions with the OTA/CHECK UPDATE button on the screen</p>
+</footer>
+
+</div><!-- /wrap -->
+
+<script src="app.js"></script>
+</body>
+</html>
