@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KungRC Projects</title>
+<meta name="description" content="Projects by KungRC: ESP32 touchscreen firmware for RC, web tools and games, custom circuit boards and 3D models">
+<meta name="theme-color" content="#101318">
+<meta property="og:title" content="KungRC Projects">
+<meta property="og:description" content="ESP32 touchscreen firmware, web tools, games and custom boards">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kungrc.dev/en.html">
+<meta property="og:image" content="https://kungrc.dev/img/og.jpg">
+<link rel="canonical" href="https://kungrc.dev/en.html">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="icons/favicon-16.png" sizes="16x16" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="alternate" hreflang="th" href="https://kungrc.dev/">
+<link rel="alternate" hreflang="en" href="https://kungrc.dev/en.html">
+<link rel="stylesheet" href="home.css">
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <nav class="nav" aria-label="Main menu">
+    <a class="logo" href="en.html" aria-label="KungRC home">KUNG<b>RC</b></a>
+    <a class="lang" href="./" lang="th" hreflang="th">ไทย</a>
+    <a href="#firmware">Firmware</a>
+    <a href="#web">Web</a>
+    <a href="#boards">Boards</a>
+    <a href="#models">3D models</a>
+    <a href="#social">Follow</a>
+  </nav>
+</header>
+
+<main>
+<div class="hero">
+  <div>
+    <h1>Tools for RC pilots and makers, built from the circuit board to the screen</h1>
+    <p>KungRC makes ESP32 touchscreen firmware, a radio setup site, games, circuit boards and 3D models. The firmware installs straight from your browser.</p>
+    <a class="go" href="firmware/">Install CYD firmware</a>
+  </div>
+  <figure>
+    <img src="img/hud.webp" width="1080" height="810" alt="HUD Nav on a car dashboard showing a left-turn arrow, 1.2 km to the turn and the instruction in Thai" fetchpriority="high">
+    <figcaption>HUD Nav running in a car, with directions from Google Maps</figcaption>
+  </figure>
+</div>
+
+<section id="firmware" aria-labelledby="h-fw">
+  <h2 id="h-fw">CYD touchscreen firmware</h2>
+  <p class="lead">All nine run on the same ESP32-2432S028R touchscreen board. Pick one for its wiring, instructions and installer. The install page is in Thai.</p>
+  <ul class="fw">
+    <li class="vario"><a href="firmware/#vario"><img src="img/vario.webp" width="800" height="600" loading="lazy" alt="Variometer settings page on the CYD screen"><h3>Variometer</h3><p>Climb-rate meter for paragliding and paramotoring</p></a></li>
+    <li class="lap"><a href="firmware/#lap"><img src="img/laptimer.webp" width="800" height="600" loading="lazy" alt="GPS Lap Timer lap history page"><h3>GPS Lap Timer</h3><p>Times laps with GPS gates, so nothing has to be set up beside the track</p></a></li>
+    <li class="boat"><a href="firmware/#boat"><img src="img/autopilot.webp" width="800" height="600" loading="lazy" alt="Autopilot page showing the radio channels"><h3>Autopilot</h3><p>GPS autopilot for bait boats, cars and mowers</p></a></li>
+    <li class="cnc"><a href="firmware/#cnc"><img src="img/cnc.webp" width="800" height="600" loading="lazy" alt="CNC Pendant tools page with set-home and probe buttons"><h3>CNC Pendant</h3><p>Runs a GRBL CNC machine without a computer</p></a></li>
+    <li class="hud"><a href="firmware/#hud"><img src="img/hud-mirror.webp" width="800" height="600" loading="lazy" alt="HUD Nav with its picture mirrored for reflecting off the windshield"><h3>HUD Nav</h3><p>Google Maps directions reflected on your windshield</p></a></li>
+    <li class="hour"><a href="firmware/#hour"><img src="img/enginehour.webp" width="800" height="600" loading="lazy" alt="Engine Hour main page with odometer-style digits"><h3>Engine Hour</h3><p>Counts engine hours and reminds you to change the oil, in Thai or English</p></a></li>
+    <li class="rotary"><a href="firmware/#rotary"><h3>Rotary Indexer</h3><p>Turntable that moves by exact angles, for CNC work or 360° product photos</p></a></li>
+    <li class="checker"><a href="firmware/#checker"><h3>ELRS Checker</h3><p>Checks every ExpressLRS receiver channel on the bench before you fit it to a model</p></a></li>
+    <li class="lipo"><a href="firmware/#lipo"><h3>LiPo Doctor</h3><p>Discharges packs, measures capacity and grades each battery. Needs an add-on board that is not on sale yet</p></a></li>
+  </ul>
+</section>
+
+<section id="web" aria-labelledby="h-web">
+  <h2 id="h-web">Web and games</h2>
+  <div class="web">
+    <a class="big" href="https://wizard.kungrc.dev/"><img src="img/wizard.webp" width="1280" height="800" loading="lazy" alt="Radiomaster Wizard page for choosing a radio"><h3>Radiomaster Wizard</h3><p>Builds a model file for RadioMaster radios step by step: choose the radio, name the model, check the channels, then export the file</p></a>
+    <a class="small" href="https://touringcup.kungrc.dev/"><img src="img/touringcup.webp" width="1080" height="675" loading="lazy" alt="Top view of the track in TeamSPRC Touring Cup"><h3>TeamSPRC Touring Cup</h3><p>1:10 RC car racing in the browser, against ghosts of other players' real laps</p></a>
+    <a class="small" href="https://github.com/KungrcKMK/TeamSPRC-RobotBattle/releases/latest"><img src="img/robotbattle.webp" width="1080" height="608" loading="lazy" alt="Combat robot in the arena of TeamSPRC Robot Battle 3D"><h3>TeamSPRC Robot Battle 3D</h3><p>Robot combat game for PC. Fight the AI or play with a friend</p></a>
+  </div>
+  <ul class="rows">
+    <li><a href="https://wizard.kungrc.dev/ax12/en.html"><strong>RadioMaster AX12 manual</strong><span>Setup guide with real screenshots, in English and Thai</span></a></li>
+    <li><a href="https://kungrckmk.github.io/DashBooks/"><strong>DashBooks</strong><span>Bookkeeping for small shops. Works offline and keeps the data on your own device (Thai)</span></a></li>
+    <li><a href="https://kungrckmk.github.io/3DPricing/"><strong>3D Print Pricing</strong><span>Upload an STL file to get a 3D print price and a printable quotation (Thai)</span></a></li>
+    <li><a href="https://kungrckmk.github.io/vario-kml/"><strong>Vario KML</strong><span>Converts Variometer flight logs for Google Earth (Thai)</span></a></li>
+    <li><a href="https://github.com/KungrcKMK/karaoke-queue-extension"><strong>Karaoke Queue</strong><span>Chrome extension that queues karaoke songs on YouTube</span></a></li>
+  </ul>
+</section>
+
+<section id="boards" aria-labelledby="h-pcb">
+  <h2 id="h-pcb">Custom boards</h2>
+  <p class="lead">Schematics and layouts made in KiCad. The pictures here are renders from the design files.</p>
+  <div class="pcb">
+    <article><img src="img/pcb-powerpack.webp" width="900" height="523" loading="lazy" alt="Render of the top of the CYD Power Pack board"><div><h3>CYD Power Pack</h3><p>Battery board that stacks behind the CYD, charges over USB-C and shows battery percentage on screen</p><p class="state">Manufactured, now testing real boards</p></div></article>
+    <article><img src="img/pcb-lipo.webp" width="900" height="718" loading="lazy" alt="Render of LiPo Doctor in its case with screen, fan and battery connector"><div><h3>LiPo Doctor</h3><p>Discharges and tests 2–6S batteries together with the LiPo Doctor firmware</p><p class="state">Design finished, not on sale yet</p></div></article>
+    <article><img src="img/pcb-drone.webp" width="900" height="900" loading="lazy" alt="Render of a circuit board shaped as an X drone frame"><div><h3>3-inch ESP32 drone</h3><p>A circuit board that is both frame and power wiring, with its own custom flight controller</p><p class="state">Boards designed, not flown yet</p></div></article>
+    <article><img src="img/pcb-esc.webp" width="900" height="517" loading="lazy" alt="Render of a long ESC board with yellow battery connectors"><div><h3>ESC for 1.5 kg combat robots</h3><p>Drives both wheel motors from one board, with built-in 4S charging and balancing</p><p class="state">Design finished, waiting for real-board tests</p></div></article>
+  </div>
+</section>
+
+<section id="models" aria-labelledby="h-3d">
+  <h2 id="h-3d">3D models to print</h2>
+  <p class="lead">More than 35 free designs on Thingiverse, downloaded over 20,000 times</p>
+  <ul class="rows">
+    <li><a href="https://www.thingiverse.com/thing:6595972"><strong>CYD 2.8" case</strong><span>Case for the ESP32-2432S028R board that all nine firmwares use</span></a></li>
+    <li><a href="https://www.thingiverse.com/thing:5278575"><strong>Raspberry Pi 4 case</strong><span>Case with a 120 mm fan mount</span></a></li>
+    <li><a href="https://www.thingiverse.com/thing:5279992"><strong>Ender 3 webcam mount</strong><span>Watch your prints with a camera on the Ender 3</span></a></li>
+    <li><a href="https://www.thingiverse.com/thing:5692283"><strong>Bed Level Test</strong><span>Test print for bed levelling</span></a></li>
+    <li><a href="https://www.thingiverse.com/Kungrc/designs"><strong>See all models</strong><span>Every design on Thingiverse</span></a></li>
+  </ul>
+</section>
+
+<section id="social" aria-labelledby="h-social">
+  <h2 id="h-social">Videos and social</h2>
+  <p class="lead">Intro clips, how-to videos and project news are posted here</p>
+  <ul class="rows">
+    <li><a href="https://www.tiktok.com/@kungrc"><strong>TikTok @kungrc</strong><span>Project clips and how-tos</span></a></li>
+    <li><a href="https://www.youtube.com/@PitakTantargul"><strong>YouTube</strong><span>Project clips and match timers for events</span></a></li>
+    <li><a href="https://www.facebook.com/kmkkung"><strong>Facebook KMK</strong><span>Sharing information and ideas</span></a></li>
+    <li><a href="https://www.facebook.com/teamsprc"><strong>Facebook TeamSPRC</strong><span>Our team page: combat robots, drones and planes</span></a></li>
+    <li><a href="https://www.instagram.com/kungrc/"><strong>Instagram @kungrc</strong><span>Short clips</span></a></li>
+  </ul>
+</section>
+</main>
+
+<footer>by <b>Kung<i>RC</i></b></footer>
+
+</div>
+</body>
+</html>

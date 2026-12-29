@@ -9,6 +9,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 HOME = (ROOT / "index.html").read_text(encoding="utf-8")
+EN = (ROOT / "en.html").read_text(encoding="utf-8")
+CSS = (ROOT / "home.css").read_text(encoding="utf-8")
 FW = (ROOT / "firmware/index.html").read_text(encoding="utf-8")
 PROJECTS = "vario lap boat cnc rotary hud checker lipo hour".split()
 MANIFESTS = "vario laptimer boat cnc rotary hud checker lipo hour".split()
@@ -23,7 +25,7 @@ def check(name, ok, detail=""):
 
 def unit():
     print("Unit")
-    for page, base, html in (("หน้าแรก", ROOT, HOME), ("หน้าติดตั้ง", ROOT / "firmware", FW)):
+    for page, base, html in (("หน้าแรก", ROOT, HOME + CSS), ("หน้าอังกฤษ", ROOT, EN + CSS), ("หน้าติดตั้ง", ROOT / "firmware", FW)):
         refs = set(re.findall(r'(?:src|href|manifest)="(?!https?:|mailto:|data:|#)([^"#]+)', html)) | {
             u for u in re.findall(r"url\([\"']?([^)\"']+)[\"']?\)", html) if not u.startswith("data:")}
         bad = [r for r in refs if not (base / r).resolve().exists()]
@@ -39,7 +41,10 @@ def unit():
     meta = [p.name for p in (ROOT / "img").iterdir() if re.search(rb"Exif\0\0|EXIF[\s\S]{4}|<x:xmpmeta", p.read_bytes())]
     check("รูปไม่มีข้อมูลแฝง (EXIF/GPS)", not meta, meta)
     check("ไม่มีอีเมลบนหน้าแรก", not re.search(r"@gmail", HOME, re.I))
-    check("เครดิต by KungRC ใช้สีแบรนด์", "by <b>Kung<i>RC</i></b>" in HOME and "--brand: #ff8c00" in HOME)
+    check("เครดิต by KungRC ใช้สีแบรนด์", "by <b>Kung<i>RC</i></b>" in HOME and "--brand: #ff8c00" in CSS)
+    shape = lambda h: re.findall(r'(?:href|src)="([^"]+)"', h.split("</nav>")[1].replace("ax12/en.html", "ax12/"))
+    check("สองภาษามีผลงานและลิงก์ชุดเดียวกัน", shape(HOME) == shape(EN))
+    check("หน้าอังกฤษไม่มีข้อความไทยตกค้าง", re.findall(r"[\u0e00-\u0e7f]+", EN) == ["ไทย"])
     for m in MANIFESTS:
         d = json.loads((ROOT / f"manifest_{m}.json").read_text(encoding="utf-8"))
         parts = [p["path"] for b in d["builds"] for p in b["parts"]]
@@ -63,7 +68,7 @@ def status(url):
 
 def sit(base, ctx):
     print("SIT")
-    links = sorted(set(re.findall(r'<a [^>]*href="(https://[^"]+)"', HOME)))
+    links = sorted(set(re.findall(r'<a [^>]*href="(https://[^"]+)"', HOME + EN)))
     with ThreadPoolExecutor(8) as ex:
         for u, s in zip(links, ex.map(status, links)):
             check(f"ลิงก์ตอบ 200: {u}", s == 200, s)
@@ -93,6 +98,8 @@ def sit(base, ctx):
     check("ตัดเน็ตแล้วหน้าติดตั้งยังเปิดได้", "ติดตั้งเฟิร์มแวร์" in page.inner_text("h1"))
     page.goto(base)
     check("ตัดเน็ตแล้วหน้าแรกยังเปิดได้", "RC" in page.inner_text("h1"))
+    page.goto(base + "en.html")
+    check("ตัดเน็ตแล้วหน้าอังกฤษยังเปิดได้ พร้อมหน้าตาครบ", "makers" in page.inner_text("h1") and page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(16, 19, 24)")
     ctx.set_offline(False)
     page.close()
 
@@ -129,6 +136,21 @@ def uat(base, browser, shots):
         page.wait_for_timeout(900)
         top = page.locator("#hour").bounding_box()["y"]
         check(f"{name}: เลือก Engine Hour แล้วเลื่อนไปถูกแถว", -5 <= top < h, top)
+        page.goto(base)
+        page.get_by_role("link", name="English").click()
+        page.wait_for_url("**/en.html")
+        page.wait_for_load_state("networkidle")
+        over = page.evaluate("document.documentElement.scrollWidth - innerWidth")
+        check(f"{name}: สลับเป็นอังกฤษแล้วไม่ล้นจอ", over <= 0 and "makers" in page.inner_text("h1"), over)
+        box = page.get_by_role("link", name="Install CYD firmware").bounding_box()
+        check(f"{name}: หน้าอังกฤษเห็นปุ่มติดตั้งโดยไม่ต้องเลื่อน", box["y"] + box["height"] <= h, box)
+        if shots:
+            page.evaluate("document.querySelectorAll('img').forEach(i => i.loading = 'eager')")
+            page.wait_for_load_state("networkidle")
+            page.screenshot(path=f"{shots}/en_{w}.png", full_page=True)
+        page.get_by_role("link", name="ไทย").click()
+        page.wait_for_url(base)
+        check(f"{name}: สลับกลับเป็นไทยได้", "เมกเกอร์" in page.inner_text("h1"))
         ctx.close()
 
 
