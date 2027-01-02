@@ -1,6 +1,6 @@
 // Service worker ของ kungrc.dev — ออฟไลน์ได้เฉพาะหน้าเว็บ คู่มือ ผังพิน (ไม่เก็บเฟิร์มแวร์ ตามที่เจ้าของเลือก 2026-11-05)
 // เปลี่ยนรายการ SHELL เมื่อไหร่ให้ขยับเลข CACHE
-const CACHE = 'kungrc-v4';
+const CACHE = 'kungrc-v5';
 const SHELL = ['./', 'en.html', 'home.css', 'firmware/', 'firmware/en.html', 'firmware/style.css', 'firmware/app.js',
   'orbitron.ttf', 'cyd_pinout.jpg', 'manifest.webmanifest',
   'icons/favicon-32.png', 'icons/favicon-16.png', 'icons/icon-192.png'];
@@ -24,7 +24,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   const same = url.origin === self.location.origin;
   if (!same && url.hostname !== 'unpkg.com') return;          // ESP Web Tools มาจาก unpkg
-  if (/\.bin$/.test(url.pathname) || /\/ota/.test(url.pathname)) return;   // เฟิร์มแวร์: เน็ตอย่างเดียว
+  if (/\.(bin|pdf|zip)$/.test(url.pathname) || /\/ota/.test(url.pathname)) return;   // เฟิร์มแวร์ คู่มือ PDF และ zip: เน็ตอย่างเดียว
 
   const fresh = req.mode === 'navigate' || /\.(html|json|webmanifest)$/.test(url.pathname) || url.pathname.endsWith('/');
   if (fresh) {

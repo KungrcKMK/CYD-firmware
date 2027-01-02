@@ -67,6 +67,8 @@ h2 { font-size: 1.6rem; }
 .pcb h3 { font-size: 1.05rem; }
 .pcb p { color: var(--dim); font-size: .95rem; margin-top: 6px; }
 .pcb .state { color: var(--ink); font-size: .88rem; }
+.pcb .get { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.pcb .get a { padding: 5px 0; }
 
 footer { margin-top: 84px; padding: 24px 0 40px; border-top: 1px solid var(--line); color: var(--dim); font-size: .9rem; }
 footer b { color: #fff; } footer b i { color: var(--brand); font-style: normal; }

@@ -3,7 +3,7 @@
 รันทั้งหมด:  python tests/test_site.py        (ต้องมี playwright และ Google Chrome)
 รันกับเว็บจริงหลังขึ้น:  python tests/test_site.py https://kungrc.dev/
 """
-import functools, http.server, json, re, sys, threading, time, urllib.error, urllib.request
+import functools, http.server, json, re, sys, threading, time, urllib.error, urllib.request, zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -69,6 +69,14 @@ def unit():
         d = json.loads((ROOT / f"manifest_{m}.json").read_text(encoding="utf-8"))
         parts = [p["path"] for b in d["builds"] for p in b["parts"]]
         check(f"manifest_{m}: ไฟล์เฟิร์มแวร์อยู่ที่เดิม", all((ROOT / p).exists() for p in parts), parts)
+    pack = ROOT / "powerpack"
+    check("คู่มือ Power Pack เป็น PDF จริงทั้งสองภาษา", all((pack / f"CYD_PowerPack_r2_manual_{x}.pdf").read_bytes()[:5] == b"%PDF-" for x in ("TH", "EN")))
+    with zipfile.ZipFile(pack / "CYD_PowerPack_r2_examples.zip") as z:
+        names = {n.split("/", 1)[1] for n in z.namelist()}
+        text = b"".join(z.read(n) for n in z.namelist())
+    want = {"README.txt", "PowerPack_R2_Basic/PowerPack_R2_Basic.ino", "PowerPack_R2_Basic/kungrc_power.h",
+            "PowerPack_R2_Screen/PowerPack_R2_Screen.ino", "PowerPack_R2_Screen/kungrc_power.h", "PowerPack_R2_Screen/User_Setup_CYD.h"}
+    check("zip โค้ดตัวอย่างมีไฟล์ครบ และไม่มีพาธในเครื่อง", names == want and b"Users\\" not in text, names ^ want)
     check("CNAME ยังเป็น kungrc.dev", (ROOT / "CNAME").read_text().strip() == "kungrc.dev")
 
 
@@ -109,6 +117,9 @@ def sit(base, ctx):
         page.goto(base + "#" + h)
         page.wait_for_url("**/firmware/#" + h, timeout=8000)
         check(f"ลิงก์เก่า /#{h} พาไปหน้าติดตั้ง", True)
+    for f in re.findall(r'href="(powerpack/[^"]+)"', HOME):
+        r = ctx.request.get(base + f)
+        check(f"ดาวน์โหลดได้ตรงกับไฟล์ในเครื่อง: {f}", r.ok and r.body() == (ROOT / f).read_bytes(), r.status)
     page.evaluate("navigator.serviceWorker.ready.then(() => true)")
     page.goto(base, wait_until="networkidle")
     page.wait_for_function("navigator.serviceWorker.controller")
