@@ -47,8 +47,8 @@ def unit():
         check(f"{page}: id ไม่ซ้ำ", len(ids) == len(set(ids)))
     check("หน้าแรกลิงก์ครบ 9 เฟิร์มแวร์ และปลายทางมี id จริง",
           re.findall(r'href="firmware/#(\w+)"', HOME) and
-          set(re.findall(r'href="firmware/#(\w+)"', HOME)) == set(PROJECTS) and
-          all(f'id="{p}"' in FW for p in PROJECTS))
+          set(re.findall(r'href="firmware/#(\w+)"', HOME)) == {*PROJECTS, "powerpack"} and
+          all(f'id="{p}"' in FW for p in [*PROJECTS, "powerpack"]))
     imgs = re.findall(r"<img [^>]+>", HOME)
     check(f"รูป {len(imgs)} รูปมีคำอธิบายครบ", imgs and all(re.search(r'alt="[^"]{8,}"', i) for i in imgs))
     meta = [p.name for p in (ROOT / "img").iterdir() if re.search(rb"Exif\0\0|EXIF[\s\S]{4}|<x:xmpmeta", p.read_bytes())]
@@ -120,6 +120,14 @@ def sit(base, ctx):
     for f in re.findall(r'href="(powerpack/[^"]+)"', HOME):
         r = ctx.request.get(base + f)
         check(f"ดาวน์โหลดได้ตรงกับไฟล์ในเครื่อง: {f}", r.ok and r.body() == (ROOT / f).read_bytes(), r.status)
+    shop = [re.findall(r's\.shopee\.co\.th/(\w+)', (ROOT / "firmware" / f).read_text(encoding="utf-8")) for f in ("index.html", "en.html")]
+    check("ลิงก์ร้านแนะนำตรงกันทั้งสองภาษา และของ Power Pack ครบ", shop[0] == shop[1] and {"6q3WwaEshO", "5frZYT5JbO", "3g6VAjaPEE", "1W20aqBZOy"} <= set(shop[0]), shop)
+    for home, want in (("", "firmware/#powerpack"), ("en.html", "firmware/en.html#powerpack")):
+        page.goto(base + home)
+        page.locator(f'a[href="{want}"]').click()
+        page.wait_for_url("**/" + want)
+        page.wait_for_function("(y => y >= -5 && y < innerHeight)(document.querySelector('#powerpack').getBoundingClientRect().y)", timeout=8000)   # หน้าเลื่อนแบบนุ่ม ต้องรอ
+        check(f"หน้าแรก {home or 'ไทย'}: กดอุปกรณ์ที่ต้องใช้แล้วเห็นแถวแบต", True)
     page.evaluate("navigator.serviceWorker.ready.then(() => true)")
     page.goto(base, wait_until="networkidle")
     page.wait_for_function("navigator.serviceWorker.controller")

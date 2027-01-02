@@ -165,7 +165,7 @@ section { margin-top: 64px; }
 .use { display: inline-block; font-family: Consolas, monospace; font-size: .72rem; letter-spacing: .03em;
        border: 1px solid; border-radius: 4px; padding: 2px 6px; margin: 1px 2px 1px 0; white-space: nowrap; }
 .u-vario { color: var(--c-vario); } .u-lap { color: var(--c-lap); } .u-boat { color: var(--c-boat); }
-.u-cnc { color: var(--c-cnc); } .u-rotary { color: var(--c-rotary); } .u-hud { color: var(--c-hud); } .u-chk { color: var(--c-chk); } .u-lipo { color: var(--c-lipo); } .u-hour { color: var(--c-hour); }
+.u-cnc { color: var(--c-cnc); } .u-rotary { color: var(--c-rotary); } .u-hud { color: var(--c-hud); } .u-chk { color: var(--c-chk); } .u-lipo { color: var(--c-lipo); } .u-hour { color: var(--c-hour); } .u-pack { color: #ff8c00; }
 .tablewrap { overflow-x: auto; }
 .support { margin: 18px 0 0; padding: 22px 26px; background: rgba(255,140,0,.12); border: 1px solid rgba(255,140,0,.55); border-radius: 10px; }
 .support strong { display: block; font-size: 1.6rem; line-height: 1.35; color: #ff8c00; }
